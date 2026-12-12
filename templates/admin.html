@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ settings.cafe_name }} — Owner Admin</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">BM</span>
+      <span>Owner Monitor &amp; Admin</span>
+    </div>
+    <div class="topbar-meta">
+      {% if authenticated %}
+      <a href="/cashier" class="btn btn-sm btn-outline" style="color:#FFF; border-color:#574B44;">Cashier View</a>
+      <a href="/api/admin/export-csv" class="btn btn-sm btn-primary">Export CSV</a>
+      <button class="btn btn-sm btn-outline" style="color:#FFF; border-color:#574B44;" onclick="logoutAdmin()">Lock</button>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if not authenticated %}
+  <main class="container-sm">
+    <div class="card">
+      <h1 style="font-size:1.35rem; margin-bottom:8px;">Owner Admin Login</h1>
+      <p class="muted small mb-2">Enter Owner Admin PIN to access live analytics, device overrides, menu editor, and GCash QR settings. Default PIN: <strong class="mono">9999</strong></p>
+      <div id="login-err" class="banner banner-red hidden"></div>
+      <label for="admin-pin">Admin PIN</label>
+      <input type="password" id="admin-pin" placeholder="Enter Admin PIN" onkeydown="if(event.key==='Enter') loginAdmin()">
+      <button class="btn btn-dark btn-block mt-3" onclick="loginAdmin()">Unlock Owner Dashboard</button>
+    </div>
+  </main>
+  {% else %}
+  <main class="container">
+    <!-- KPI Row -->
+    <section class="grid-4" style="margin-bottom:18px;">
+      <div class="kpi-card">
+        <div class="kpi-label">Extension Revenue</div>
+        <div class="kpi-value" id="kpi-rev" style="color:var(--green);">₱0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Study Tables</div>
+        <div class="kpi-value" id="kpi-tables">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Approved Reorders</div>
+        <div class="kpi-value" id="kpi-approved">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Firewall Mode</div>
+        <div class="mt-2">
+          <button id="sim-toggle-btn" class="btn btn-sm btn-green btn-block" onclick="toggleSimulation()">LIVE ENFORCEMENT</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Connected Devices -->
+    <section class="card">
+      <div class="card-title">
+        <span>Live Connected Devices &amp; Session Overrides</span>
+        <span class="small muted">Auto-refreshes every 3s</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Device</th>
+              <th>IP / MAC</th>
+              <th>Voucher</th>
+              <th>Status</th>
+              <th>Remaining</th>
+              <th>Overrides</th>
+            </tr>
+          </thead>
+          <tbody id="devices-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <!-- Menu Editor -->
+      <section class="card">
+        <div class="card-title"><span>Café Menu &amp; Bonus Hours Editor</span></div>
+        <div class="grid-2" style="gap:8px; margin-bottom:10px;">
+          <input type="text" id="m-name" placeholder="Item Name (e.g. Iced Latte)">
+          <select id="m-cat">
+            <option value="Drinks">Drinks</option>
+            <option value="Snacks">Snacks</option>
+            <option value="Meals">Meals</option>
+          </select>
+          <input type="number" id="m-price" placeholder="Price (₱)" step="1">
+          <input type="number" id="m-mins" placeholder="Bonus Mins (e.g. 180)" step="15">
+        </div>
+        <button class="btn btn-primary btn-sm btn-block mb-2" onclick="addMenuItem()">+ Add Menu Item</button>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Item</th><th>₱</th><th>Bonus</th><th>Action</th></tr>
+            </thead>
+            <tbody id="menu-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Settings & GCash QR Uploader -->
+      <section class="card">
+        <div class="card-title"><span>Café Settings &amp; Local GCash QR</span></div>
+        <div style="display:grid; gap:10px;">
+          <div>
+            <label>Café Name</label>
+            <input type="text" id="s-cafe-name">
+          </div>
+          <div>
+            <label>Portal Host (Used in Counter QR URLs — never localhost)</label>
+            <input type="text" id="s-portal-host" class="mono">
+          </div>
+          <div class="grid-2" style="gap:10px;">
+            <div>
+              <label>GCash Account Name</label>
+              <input type="text" id="s-gcash-name">
+            </div>
+            <div>
+              <label>GCash Number</label>
+              <input type="text" id="s-gcash-num" class="mono">
+            </div>
+          </div>
+          <button class="btn btn-dark btn-sm" onclick="saveSettings()">Save Settings</button>
+        </div>
+
+        <div style="margin-top:18px; padding-top:16px; border-top:1px solid var(--border);">
+          <label>Upload Static Café GCash QR Image (PNG/JPG/SVG)</label>
+          <div class="flex-gap mt-2">
+            <img id="admin-qr-preview" src="/static/default_gcash_qr.svg" style="width:72px; height:72px; border-radius:8px; border:1px solid var(--border); object-fit:contain;">
+            <div style="flex:1;">
+              <input type="file" id="qr-file-input" accept=".png,.jpg,.jpeg,.webp,.svg">
+              <button class="btn btn-gcash btn-sm mt-2" onclick="uploadQr()">Upload &amp; Host Locally</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+  {% endif %}
+
+  <script>
+    let currentSimMode = false;
+    let settingsLoaded = false;
+
+    async function loginAdmin() {
+      const pin = document.getElementById('admin-pin').value.trim();
+      const err = document.getElementById('login-err');
+      const res = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) window.location.reload();
+      else {
+        err.textContent = data.error || 'Invalid Admin PIN';
+        err.classList.remove('hidden');
+      }
+    }
+
+    async function logoutAdmin() {
+      await fetch('/api/admin/logout', { method: 'POST' });
+      window.location.reload();
+    }
+
+    function fmtSec(sec) {
+      if (sec === null || sec === undefined) return '∞';
+      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
+      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${h}:${m}:${s}`;
+    }
+
+    async function extendVoucher(voucherId, minutes) {
+      await fetch(`/api/admin/vouchers/${voucherId}/extend`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ minutes })
+      });
+      loadAdmin();
+    }
+
+    async function revokeVoucher(voucherId) {
+      if (!confirm('Immediately pause/revoke internet for this voucher?')) return;
+      await fetch(`/api/admin/vouchers/${voucherId}/revoke`, { method: 'POST' });
+      loadAdmin();
+    }
+
+    async function toggleSimulation() {
+      const next = currentSimMode ? '0' : '1';
+      await fetch('/api/admin/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ simulation_mode: next })
+      });
+      loadAdmin();
+    }
+
+    async function addMenuItem() {
+      const name = document.getElementById('m-name').value.trim();
+      const category = document.getElementById('m-cat').value;
+      const price_php = parseFloat(document.getElementById('m-price').value);
+      const bonus_minutes = parseInt(document.getElementById('m-mins').value, 10);
+      const res = await fetch('/api/admin/menu', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, category, price_php, bonus_minutes })
+      });
+      const data = await res.json();
+      if (!data.ok) return alert(data.error || 'Failed to add item');
+      document.getElementById('m-name').value = '';
+      document.getElementById('m-price').value = '';
+      document.getElementById('m-mins').value = '';
+      loadAdmin();
+    }
+
+    async function deleteMenuItem(id) {
+      if (!confirm('Delete this menu item?')) return;
+      await fetch(`/api/admin/menu/${id}`, { method: 'DELETE' });
+      loadAdmin();
+    }
+
+    async function saveSettings() {
+      const payload = {
+        cafe_name: document.getElementById('s-cafe-name').value.trim(),
+        portal_host: document.getElementById('s-portal-host').value.trim(),
+        gcash_account_name: document.getElementById('s-gcash-name').value.trim(),
+        gcash_number: document.getElementById('s-gcash-num').value.trim()
+      };
+      const res = await fetch('/api/admin/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) alert('Settings saved!');
+      loadAdmin();
+    }
+
+    async function uploadQr() {
+      const fileInput = document.getElementById('qr-file-input');
+      if (!fileInput.files.length) return alert('Select a QR image file first.');
+      const fd = new FormData();
+      fd.append('qr_file', fileInput.files[0]);
+      const res = await fetch('/api/admin/upload-qr', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (!data.ok) return alert(data.error || 'Upload failed');
+      document.getElementById('admin-qr-preview').src = data.gcash_qr_path + '?t=' + Date.now();
+      alert('Café GCash QR uploaded & hosted locally!');
+    }
+
+    async function loadAdmin() {
+      if (!document.getElementById('devices-body')) return;
+      const res = await fetch('/api/admin/dashboard');
+      if (!res.ok) return;
+      const data = await res.json();
+
+      document.getElementById('kpi-rev').textContent = `₱${data.kpis.extension_revenue_php.toFixed(2)}`;
+      document.getElementById('kpi-tables').textContent = data.kpis.active_study_tables;
+      document.getElementById('kpi-approved').textContent = data.kpis.approved_orders;
+
+      currentSimMode = data.kpis.simulation_mode;
+      const simBtn = document.getElementById('sim-toggle-btn');
+      if (currentSimMode) {
+        simBtn.className = 'btn btn-sm btn-outline btn-block';
+        simBtn.style.borderColor = 'var(--amber)';
+        simBtn.style.color = 'var(--amber)';
+        simBtn.textContent = 'SAFE SIMULATION MODE (ON)';
+      } else {
+        simBtn.className = 'btn btn-sm btn-green btn-block';
+        simBtn.style.borderColor = '';
+        simBtn.style.color = '#FFF';
+        simBtn.textContent = 'LIVE ENFORCEMENT (ON)';
+      }
+
+      document.getElementById('devices-body').innerHTML = data.devices.length === 0
+        ? `<tr><td colspan="6" class="muted">No devices connected yet.</td></tr>`
+        : data.devices.map(d => {
+            const badgeCls = d.access_state === 'ONLINE' || d.access_state === 'STAFF WHITELIST'
+              ? 'badge-green'
+              : 'badge-red';
+            return `
+              <tr>
+                <td><strong>${d.device_label || 'Device'}</strong></td>
+                <td class="mono small">${d.ip_address}<br><span class="muted">${d.mac_address || ''}</span></td>
+                <td class="mono">${d.voucher_code || '—'}</td>
+                <td><span class="badge ${badgeCls}">${d.access_state}</span></td>
+                <td class="mono">${fmtSec(d.remaining_seconds)}</td>
+                <td>
+                  ${d.is_staff ? '<span class="small muted">Whitelisted</span>' : `
+                    <div class="flex-gap">
+                      <button class="btn btn-sm btn-outline" onclick="extendVoucher(${d.voucher_id}, 30)">+30m</button>
+                      <button class="btn btn-sm btn-red" onclick="revokeVoucher(${d.voucher_id})">Revoke</button>
+                    </div>
+                  `}
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+      document.getElementById('menu-body').innerHTML = data.menu_items.map(m => `
+        <tr>
+          <td><strong>${m.name}</strong> <span class="small muted">(${m.category})</span></td>
+          <td>₱${Number(m.price_php).toFixed(0)}</td>
+          <td>+${m.bonus_minutes}m</td>
+          <td><button class="btn btn-sm btn-outline" style="color:var(--red);" onclick="deleteMenuItem(${m.id})">Delete</button></td>
+        </tr>
+      `).join('');
+
+      if (!settingsLoaded) {
+        document.getElementById('s-cafe-name').value = data.settings.cafe_name;
+        document.getElementById('s-portal-host').value = data.settings.portal_host;
+        document.getElementById('s-gcash-name').value = data.settings.gcash_account_name;
+        document.getElementById('s-gcash-num').value = data.settings.gcash_number;
+        document.getElementById('admin-qr-preview').src = data.settings.gcash_qr_path;
+        settingsLoaded = true;
+      }
+    }
+
+    if (document.getElementById('devices-body')) {
+      loadAdmin();
+      setInterval(loadAdmin, 3000);
+    }
+  </script>
+</body>
+</html>

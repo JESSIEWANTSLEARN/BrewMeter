@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ settings.cafe_name }} — Cashier Terminal</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge">BM</span>
+      <span>Cashier Counter Terminal</span>
+    </div>
+    <div class="topbar-meta">
+      <span class="badge badge-green">Staff IP: {{ client_ip }}</span>
+      {% if authenticated %}
+      <a href="/admin" class="btn btn-sm btn-outline" style="color:#FFF; border-color:#574B44;">Owner Admin</a>
+      <button class="btn btn-sm btn-outline" style="color:#FFF; border-color:#574B44;" onclick="logoutCashier()">Lock</button>
+      {% endif %}
+    </div>
+  </header>
+
+  {% if not authenticated %}
+  <main class="container-sm">
+    <div class="card">
+      <h1 style="font-size:1.35rem; margin-bottom:8px;">Staff PIN Login</h1>
+      <p class="muted small mb-2">
+        Logging in automatically whitelists this terminal (<span class="mono">{{ client_ip }}</span>) so staff never get timed out. Default PIN: <strong class="mono">1234</strong>
+      </p>
+      <div id="login-err" class="banner banner-red hidden"></div>
+      <label for="pin-input">Cashier PIN</label>
+      <input type="password" id="pin-input" placeholder="Enter PIN" onkeydown="if(event.key==='Enter') loginCashier()">
+      <button class="btn btn-primary btn-block mt-3" onclick="loginCashier()">Unlock Cashier Terminal</button>
+    </div>
+  </main>
+  {% else %}
+  <main class="container">
+    <div class="grid-2">
+      <!-- Left: 1-Tap Pass Generator -->
+      <section class="card">
+        <div class="card-title">
+          <span>1. Generate Walk-Up Wi-Fi Pass</span>
+          <span class="badge badge-dark">2 Devices / Code</span>
+        </div>
+        <div class="grid-3">
+          <button class="btn btn-primary" style="flex-direction:column; padding:14px 10px;" onclick="generatePass('3hr')">
+            <span>3.0 Hours</span>
+            <span class="small" style="opacity:0.9; font-weight:500;">Drink / Meal (₱120+)</span>
+          </button>
+          <button class="btn btn-dark" style="flex-direction:column; padding:14px 10px;" onclick="generatePass('1.5hr')">
+            <span>1.5 Hours</span>
+            <span class="small" style="opacity:0.9; font-weight:500;">Snack (₱70–₱119)</span>
+          </button>
+          <button class="btn btn-outline" style="flex-direction:column; padding:14px 10px; border-color:var(--amber); color:var(--amber);" onclick="generatePass('demo')">
+            <span>Demo: 1 Min</span>
+            <span class="small" style="font-weight:500;">Live Panel Test</span>
+          </button>
+        </div>
+
+        <div id="qr-stage" class="qr-stage mt-3">
+          <p class="muted">Click any tier button above to display a scannable QR pass for the customer.</p>
+        </div>
+      </section>
+
+      <!-- Right: Live Pending Table Extension Orders -->
+      <section class="card">
+        <div class="card-title">
+          <span>2. Pending Table Extension Orders</span>
+          <span id="pending-count-badge" class="badge badge-amber">0 Pending</span>
+        </div>
+        <div id="pending-orders-list">
+          <p class="muted small">No pending extension orders yet. An audio chime will sound when a guest orders from their table.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Bottom: Recent Vouchers & Processed Orders -->
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-title"><span>Recent Issued Passes</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Code</th><th>Tier</th><th>Devices</th><th>Status</th></tr>
+            </thead>
+            <tbody id="recent-vouchers-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title"><span>Recent Approved / Rejected Orders</span></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Table</th><th>Items</th><th>Method</th><th>Status</th></tr>
+            </thead>
+            <tbody id="recent-orders-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+  {% endif %}
+
+  <script>
+    async function loginCashier() {
+      const pin = document.getElementById('pin-input').value.trim();
+      const err = document.getElementById('login-err');
+      const res = await fetch('/api/cashier/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pin })
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        window.location.reload();
+      } else {
+        err.textContent = data.error || 'Invalid PIN';
+        err.classList.remove('hidden');
+      }
+    }
+
+    async function logoutCashier() {
+      await fetch('/api/cashier/logout', { method: 'POST' });
+      window.location.reload();
+    }
+
+    // Offline Web Audio API Chime (zero external MP3 needed)
+    function playChime() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.18, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.35);
+        });
+      } catch (e) {}
+    }
+
+    async function generatePass(tier) {
+      const res = await fetch('/api/cashier/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tier })
+      });
+      const data = await res.json();
+      if (!data.ok) return alert(data.error || 'Error generating pass');
+
+      document.getElementById('qr-stage').innerHTML = `
+        <div class="badge badge-dark">${data.tier_name}</div>
+        <div class="qr-svg-wrap">${data.qr_svg}</div>
+        <div class="voucher-code-big mono">${data.code}</div>
+        <div class="small muted mt-2">Scan with phone camera (Device 1) • Type code on laptop (Device 2)</div>
+        <div class="small mono muted mt-2" style="word-break:break-all;">${data.claim_url}</div>
+      `;
+      pollDashboard();
+    }
+
+    async function approveOrder(id) {
+      const res = await fetch(`/api/cashier/orders/${id}/approve`, { method: 'POST' });
+      const data = await res.json();
+      if (!data.ok) alert(data.error || 'Could not approve order');
+      pollDashboard();
+    }
+
+    async function rejectOrder(id) {
+      if (!confirm('Reject this extension order?')) return;
+      const res = await fetch(`/api/cashier/orders/${id}/reject`, { method: 'POST' });
+      const data = await res.json();
+      if (!data.ok) alert(data.error || 'Could not reject order');
+      pollDashboard();
+    }
+
+    let knownPendingIds = new Set();
+    let firstLoad = true;
+
+    async function pollDashboard() {
+      const listEl = document.getElementById('pending-orders-list');
+      if (!listEl) return;
+      try {
+        const res = await fetch('/api/cashier/dashboard');
+        if (!res.ok) return;
+        const data = await res.json();
+
+        // Check for new orders to play chime
+        const currentIds = new Set(data.pending_orders.map(o => o.id));
+        if (!firstLoad) {
+          for (const id of currentIds) {
+            if (!knownPendingIds.has(id)) {
+              playChime();
+              break;
+            }
+          }
+        }
+        knownPendingIds = currentIds;
+        firstLoad = false;
+
+        document.getElementById('pending-count-badge').textContent = `${data.pending_orders.length} Pending`;
+
+        if (data.pending_orders.length === 0) {
+          listEl.innerHTML = `<p class="muted small">No pending extension orders. Ready for table reorders!</p>`;
+        } else {
+          listEl.innerHTML = data.pending_orders.map(o => {
+            const hrs = o.bonus_minutes >= 60 ? `+${(o.bonus_minutes/60).toFixed(o.bonus_minutes%60===0?0:1)} Hrs` : `+${o.bonus_minutes}m`;
+            const isGcash = o.payment_method === 'GCash';
+            return `
+              <div class="order-ticket ${isGcash ? 'gcash' : ''}">
+                <div class="flex-between">
+                  <strong style="font-size:1.05rem;">Table ${o.table_number} • ₱${Number(o.total_php).toFixed(2)}</strong>
+                  <span class="badge ${isGcash ? 'badge-blue' : 'badge-amber'}">${o.payment_method}</span>
+                </div>
+                <div class="mt-2">${o.items_summary}</div>
+                <div class="small muted mt-2">
+                  Session <strong class="mono">${o.voucher_code}</strong> • Unlocks <strong>${hrs}</strong>
+                </div>
+                ${isGcash ? `<div class="mt-2" style="background:#FFF; padding:8px 10px; border-radius:8px; border:1px solid #BFDBFE;"><strong>GCash Ref #:</strong> <span class="mono" style="font-size:1.05rem; color:var(--gcash);">${o.gcash_ref_no}</span></div>` : ''}
+                <div class="flex-gap mt-3">
+                  <button class="btn btn-green btn-sm" style="flex:1;" onclick="approveOrder(${o.id})">Approve &amp; Extend ${hrs}</button>
+                  <button class="btn btn-outline btn-sm" style="color:var(--red); border-color:#FCA5A5;" onclick="rejectOrder(${o.id})">Reject</button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+
+        document.getElementById('recent-vouchers-body').innerHTML = data.recent_vouchers.map(v => `
+          <tr>
+            <td class="mono"><strong>${v.code}</strong></td>
+            <td class="small">${v.tier_name}</td>
+            <td>${v.device_count} / ${v.max_devices}</td>
+            <td><span class="badge ${v.status==='active'?'badge-green':(v.status==='unused'?'badge-dark':'badge-red')}">${v.status.toUpperCase()}</span></td>
+          </tr>
+        `).join('');
+
+        document.getElementById('recent-orders-body').innerHTML = data.recent_orders.map(o => `
+          <tr>
+            <td><strong>${o.table_number}</strong></td>
+            <td class="small">${o.items_summary} (₱${Number(o.total_php).toFixed(0)})</td>
+            <td class="small">${o.payment_method}</td>
+            <td><span class="badge ${o.status==='approved'?'badge-green':'badge-red'}">${o.status.toUpperCase()}</span></td>
+          </tr>
+        `).join('');
+      } catch (e) {}
+    }
+
+    if (document.getElementById('pending-orders-list')) {
+      pollDashboard();
+      setInterval(pollDashboard, 2500);
+    }
+  </script>
+</body>
+</html>
