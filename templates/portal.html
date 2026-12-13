@@ -52,10 +52,10 @@
       </div>
     </header>
 
-    <main class="container-sm">
+    <main class="container-sm animate-in">
       <!-- Warm Coffeehouse Welcome Banner -->
       <div class="portal-hero-banner">
-        <div class="eyebrow" style="color: #e7a977">
+        <div class="eyebrow" style="color: #eab07f">
           <svg
             width="13"
             height="13"
@@ -73,17 +73,37 @@
           class="serif-heading"
           style="
             color: #fffdf9;
-            font-size: 1.65rem;
-            line-height: 1.22;
-            margin-bottom: 8px;
+            font-size: 1.78rem;
+            line-height: 1.2;
+            margin-bottom: 10px;
           "
         >
-          Settle in, sip slow, stay connected.
+          Settle in, sip slow,<br />stay connected.
         </h1>
-        <p style="color: #d8cec6; font-size: 0.88rem; line-height: 1.5">
-          Every counter order includes a single-use Wi-Fi pass good for up to
-          <strong style="color: #fff">2 devices</strong> (1 phone + 1 laptop).
+        <p style="color: #d8cec6; font-size: 0.89rem; line-height: 1.55">
+          Every counter order unlocks a single-use Wi-Fi pass shared across up
+          to <strong style="color: #fff">2 devices</strong> — pair your phone
+          and laptop seamlessly.
         </p>
+      </div>
+
+      <!-- 3-Step Visual Strip -->
+      <div class="step-strip">
+        <div class="step-pill">
+          <span class="step-num">1</span>
+          <div style="font-weight: 700; font-size: 0.8rem">Get Pass</div>
+          <div class="xs muted">On counter QR</div>
+        </div>
+        <div class="step-pill">
+          <span class="step-num">2</span>
+          <div style="font-weight: 700; font-size: 0.8rem">Pair 2 Devices</div>
+          <div class="xs muted">Phone + Laptop</div>
+        </div>
+        <div class="step-pill">
+          <span class="step-num">3</span>
+          <div style="font-weight: 700; font-size: 0.8rem">Extend In-Seat</div>
+          <div class="xs muted">No queuing</div>
+        </div>
       </div>
 
       <!-- Receipt Pass Claim Card -->
@@ -92,8 +112,8 @@
           <span class="card-title-left">
             <span class="icon-chip">
               <svg
-                width="15"
-                height="15"
+                width="16"
+                height="16"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -110,8 +130,9 @@
         </div>
 
         <p class="muted small mb-3">
-          Scan the QR code on the cashier counter screen or type your
-          6-character receipt code below.
+          Scan the counter QR with your camera or enter your 6-character code
+          (e.g. <span class="mono" style="font-weight: 700">BM-4829</span>)
+          below.
         </p>
 
         {% if error %}
@@ -133,30 +154,25 @@
         </div>
         {% endif %}
 
-        <form action="/claim" method="POST">
+        <form action="/claim" method="POST" id="claim-form">
           <label for="code">6-Character Receipt Code</label>
           <input
             type="text"
             id="code"
             name="code"
+            class="portal-code-input"
             value="{{ prefill }}"
             placeholder="BM-4829"
+            maxlength="7"
             autocomplete="off"
+            spellcheck="false"
+            autofocus
             required
-            style="
-              font-family: var(--font-mono);
-              font-size: 1.38rem;
-              font-weight: 800;
-              letter-spacing: 0.12em;
-              text-transform: uppercase;
-              text-align: center;
-              padding: 14px;
-            "
           />
           <button
             type="submit"
             class="btn btn-primary btn-block mt-3"
-            style="padding: 13px; font-size: 0.98rem"
+            style="padding: 14px; font-size: 0.98rem"
           >
             <svg
               width="17"
@@ -188,46 +204,62 @@
                 >{{ client_ip }}</strong
               ></span
             >
-            <span>Local Walled-Garden Active</span>
+            <span class="badge badge-green" style="font-size: 0.7rem">
+              <span class="pulse-dot"></span> Portal Ready
+            </span>
           </div>
         </div>
       </div>
 
       <!-- Café Wi-Fi Pairing Guide -->
       <div class="card card-soft">
-        <div class="card-title" style="font-size: 1rem; margin-bottom: 10px">
-          <span>How Café Wi-Fi Pairing Works</span>
+        <div class="card-title" style="font-size: 1rem; margin-bottom: 11px">
+          <span>Spend-to-Time Café Passes</span>
         </div>
         <div class="tier-list">
           <div class="tier-row">
             <div>
-              <div style="font-weight: 700; font-size: 0.88rem">
+              <div style="font-weight: 700; font-size: 0.89rem">
                 Handcrafted Drinks &amp; Meals
               </div>
-              <div class="small muted">Orders ₱120 and above</div>
+              <div class="xs muted">Counter or table orders ₱120+</div>
             </div>
             <span class="badge badge-green">3.0 Hours</span>
           </div>
           <div class="tier-row">
             <div>
-              <div style="font-weight: 700; font-size: 0.88rem">
-                Pastries &amp; Snacks
+              <div style="font-weight: 700; font-size: 0.89rem">
+                Pastries &amp; Bakery Snacks
               </div>
-              <div class="small muted">Orders ₱70 – ₱119</div>
+              <div class="xs muted">Orders ₱70 – ₱119</div>
             </div>
             <span class="badge badge-accent">1.5 Hours</span>
           </div>
           <div class="tier-row">
             <div>
-              <div style="font-weight: 700; font-size: 0.88rem">
+              <div style="font-weight: 700; font-size: 0.89rem">
                 In-Seat Table Reorders
               </div>
-              <div class="small muted">Menu stays open even at 00:00</div>
+              <div class="xs muted">Menu stays open even at 00:00</div>
             </div>
-            <span class="badge badge-dark">No Queuing</span>
+            <span class="badge badge-dark">Zero Queue</span>
           </div>
         </div>
       </div>
     </main>
+
+    <script>
+      // Friendly auto-formatting for receipt code input
+      const codeInput = document.getElementById("code");
+      if (codeInput) {
+        codeInput.addEventListener("input", () => {
+          let v = codeInput.value.toUpperCase().replace(/[^A-Z0-9-]/g, "");
+          if (v.length === 4 && /^\d{4}$/.test(v)) {
+            v = "BM-" + v;
+          }
+          codeInput.value = v;
+        });
+      }
+    </script>
   </body>
 </html>
