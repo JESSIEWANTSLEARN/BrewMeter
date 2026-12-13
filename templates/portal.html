@@ -36,11 +36,9 @@
       </a>
 
       <nav class="topbar-nav" aria-label="Portal Navigation">
-        <a href="#unlock-pass">Wi-Fi Pass</a>
+        <a href="#unlock-pass" class="active">Wi-Fi Pass</a>
         <a href="#craft-highlights">Our Coffee</a>
-        <a href="#craft-highlights">Table Service</a>
-        <a href="#visit-us">Study Lounge</a>
-        <a href="/cashier">Barista POS</a>
+        <a href="#visit-us">Hours</a>
       </nav>
 
       <div class="topbar-meta">
@@ -55,7 +53,7 @@
     </header>
 
     <main class="animate-in">
-      <!-- Editorial Split Hero (Matches Reference Composition) -->
+      <!-- Editorial Split Hero -->
       <section class="editorial-hero" id="unlock-pass">
         <div class="editorial-hero-left">
           <div class="editorial-hero-kicker">
@@ -64,10 +62,9 @@
           <h1 class="editorial-hero-title">More Than<br />Coffee.</h1>
           <div class="editorial-hero-italic">A Richer Way to Study.</div>
           <p class="editorial-hero-copy">
-            At {{ settings.cafe_name }}, we believe in a simpler, richer ritual
-            — exceptional craft coffee, thoughtful study spaces, and high-speed
-            Wi-Fi that fuels your focus. Every order includes a complimentary
-            2-device pass.
+            At {{ settings.cafe_name }}, every counter order includes a
+            single-use Wi-Fi pass shared across up to two devices — designed for
+            unhurried focus and warm hospitality.
           </p>
 
           {% if error %}
@@ -75,24 +72,11 @@
             class="banner banner-red"
             style="max-width: 460px; margin-bottom: 14px"
           >
-            <svg
-              width="17"
-              height="17"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.2"
-              style="flex-shrink: 0; margin-top: 2px"
-            >
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
             <span>{{ error }}</span>
           </div>
           {% endif %}
 
-          <!-- Inline Bordered Study Pass Claim Box -->
+          <!-- Inline Study Pass Claim Box -->
           <div class="editorial-pass-box">
             <div class="flex-between">
               <span
@@ -105,7 +89,7 @@
                 "
                 >Unlock Your Study Pass</span
               >
-              <span class="badge badge-dark" style="font-size: 0.7rem"
+              <span class="xs muted" style="font-weight: 600"
                 >2 Devices / Code</span
               >
             </div>
@@ -150,104 +134,146 @@
 
         <div class="editorial-hero-right">
           <img
-            src="/static/editorial/hero_latte.svg"
-            alt="{{ settings.cafe_name }} handcrafted rosetta latte"
+            src="/static/images/hero-latte.jpg"
+            alt="{{ settings.cafe_name }} specialty latte on warm oak table"
           />
+          <div class="editorial-hero-caption">
+            COFFEE<br />PEOPLE<br />PLACES<br />DAILY RITUAL
+          </div>
         </div>
       </section>
 
-      <!-- 4-Column Editorial Feature Showcase -->
+      <!-- 4-Column Editorial Photography & Pass Tiers Strip -->
       <section class="editorial-grid-4" id="craft-highlights">
-        <a href="#visit-us" class="editorial-tile">
+        <div class="editorial-tile">
           <img
-            src="/static/editorial/card_beans.svg"
-            alt="Roasted specialty coffee beans"
+            src="/static/images/card-beans.jpg"
+            alt="Small-batch roasted specialty coffee beans"
             class="editorial-tile-bg"
           />
           <div class="editorial-tile-content">
             <div class="editorial-tile-title">Exceptional<br />Beans</div>
             <div class="editorial-tile-desc">
-              Ethically sourced, precision roasted in-house. Orders ₱120+ unlock
-              3.0 hours of Wi-Fi.
+              Small-batch espresso and pour-over brews crafted fresh to order.
             </div>
-            <span class="editorial-link">Spend Tiers &rarr;</span>
           </div>
-        </a>
+        </div>
 
-        <a
-          href="#unlock-pass"
-          class="editorial-tile"
-          onclick="document.getElementById('code').focus()"
-        >
+        <div class="editorial-tile">
           <img
-            src="/static/editorial/card_table_service.svg"
-            alt="Iced latte table service"
+            src="/static/images/card-iced-latte.jpg"
+            alt="Iced latte glass served at table"
             class="editorial-tile-bg"
           />
           <div class="editorial-tile-content">
             <div class="editorial-tile-title">Table<br />Service</div>
             <div class="editorial-tile-desc">
-              Order directly from your table. In-seat Wi-Fi extensions unlock
-              automatically with zero queuing.
+              Reorder directly from your table to extend your Wi-Fi without
+              queuing.
             </div>
-            <span class="editorial-link">Enter Pass &rarr;</span>
           </div>
-        </a>
+        </div>
 
-        <a href="#visit-us" class="editorial-tile light">
+        <div class="editorial-tile">
           <img
-            src="/static/editorial/card_pastries.svg"
-            alt="Fresh artisan butter croissant"
+            src="/static/images/card-croissant.jpg"
+            alt="Flaky golden butter croissant"
             class="editorial-tile-bg"
           />
           <div class="editorial-tile-content">
             <div class="editorial-tile-title">Fresh<br />Bites</div>
             <div class="editorial-tile-desc">
-              House-baked pastries and seasonal study snacks. ₱70–₱119 add-ons
-              include 1.5 hours of Wi-Fi.
+              House-baked pastries and warm study meals served all day.
             </div>
-            <span class="editorial-link">See Details &rarr;</span>
           </div>
-        </a>
+        </div>
 
-        <!-- Signature Deep Oxblood Burgundy Timer Card -->
+        <!-- Deep Oxblood Burgundy Study Pass Guide -->
         <div class="editorial-timer-tile">
-          <div
-            class="serif-heading"
-            style="color: #fffdf9; font-size: 1.35rem; font-weight: 500"
-          >
-            Live Timer Pass
+          <div>
+            <div
+              class="xs"
+              style="
+                letter-spacing: 0.14em;
+                text-transform: uppercase;
+                color: rgba(255, 244, 236, 0.72);
+                font-weight: 700;
+              "
+            >
+              Wi-Fi Pairing
+            </div>
+            <div
+              class="serif-heading mt-1"
+              style="color: #fffdf9; font-size: 1.55rem; font-weight: 600"
+            >
+              Study Pass Tiers
+            </div>
           </div>
-          <div class="timer-flip-row" aria-label="3 hour sample study pass">
-            <span class="timer-digit-tile">03</span>
-            <span class="timer-digit-sep">:</span>
-            <span class="timer-digit-tile">00</span>
-            <span class="timer-digit-sep">:</span>
-            <span class="timer-digit-tile">00</span>
+
+          <div class="editorial-tier-list">
+            <div class="editorial-tier-item">
+              <div>
+                <div style="font-weight: 600; font-size: 0.88rem">
+                  Drinks &amp; Meals
+                </div>
+                <div class="xs" style="color: rgba(255, 244, 236, 0.7)">
+                  Orders ₱120 and above
+                </div>
+              </div>
+              <strong
+                class="serif-heading"
+                style="color: #fffdf9; font-size: 1.05rem"
+                >3.0 Hrs</strong
+              >
+            </div>
+            <div class="editorial-tier-item">
+              <div>
+                <div style="font-weight: 600; font-size: 0.88rem">
+                  Pastries &amp; Snacks
+                </div>
+                <div class="xs" style="color: rgba(255, 244, 236, 0.7)">
+                  Orders ₱70 – ₱119
+                </div>
+              </div>
+              <strong
+                class="serif-heading"
+                style="color: #fffdf9; font-size: 1.05rem"
+                >1.5 Hrs</strong
+              >
+            </div>
+            <div class="editorial-tier-item">
+              <div>
+                <div style="font-weight: 600; font-size: 0.88rem">
+                  Shared Devices
+                </div>
+                <div class="xs" style="color: rgba(255, 244, 236, 0.7)">
+                  1 phone + 1 laptop per code
+                </div>
+              </div>
+              <strong
+                class="serif-heading"
+                style="color: #fffdf9; font-size: 1.05rem"
+                >2 Slots</strong
+              >
+            </div>
           </div>
-          <span class="timer-tier-pill">+3.0 Hours</span>
-          <div
-            class="xs"
-            style="color: rgba(255, 250, 245, 0.8); max-width: 240px"
-          >
-            Drink / Meal Tier &bull; Connected across 2 bound devices (phone +
-            laptop).
-          </div>
+
           <a
-            href="/session"
+            href="#unlock-pass"
             class="editorial-link"
-            style="color: #fffdf9; margin-top: 4px"
-            >Check Session &rarr;</a
+            style="color: #fffdf9; align-self: flex-start"
+            onclick="document.getElementById('code').focus()"
+            >Enter Receipt Code &rarr;</a
           >
         </div>
       </section>
 
-      <!-- Visit Us, Spend Tiers & Study Hours Editorial Strip -->
+      <!-- Visit Us & Study Hours Editorial Strip -->
       <section class="visit-strip" id="visit-us">
         <div class="visit-photo-card">
           <img
-            src="/static/editorial/lounge_interior.svg"
-            alt="BrewMeter Study Lounge interior"
+            src="/static/images/cafe-interior.jpg"
+            alt="{{ settings.cafe_name }} study lounge interior"
           />
         </div>
 
@@ -259,7 +285,7 @@
             Visit Us
           </h2>
           <p class="small muted mt-1">
-            Great coffee, warmer people, uninterrupted focus. Come say hi.
+            Great coffee, calm tables, and reliable Wi-Fi for deep work.
           </p>
 
           <div class="visit-cols">
@@ -273,36 +299,11 @@
               >
                 {{ settings.cafe_name }}
               </div>
-              <div class="xs muted mt-1">
-                In-Seat Study Menu stays open even at 00:00
-              </div>
-              <div class="mt-3" style="display: grid; gap: 7px">
-                <div
-                  class="flex-between xs"
-                  style="flex-wrap: nowrap; gap: 8px"
-                >
-                  <span class="muted">Drinks &amp; Meals (₱120+)</span>
-                  <strong style="color: var(--accent); white-space: nowrap"
-                    >3.0 Hours</strong
-                  >
-                </div>
-                <div
-                  class="flex-between xs"
-                  style="flex-wrap: nowrap; gap: 8px"
-                >
-                  <span class="muted">Pastries &amp; Snacks (₱70+)</span>
-                  <strong style="color: var(--accent); white-space: nowrap"
-                    >1.5 Hours</strong
-                  >
-                </div>
-                <div
-                  class="flex-between xs"
-                  style="flex-wrap: nowrap; gap: 8px"
-                >
-                  <span class="muted">Device Limit / Receipt</span>
-                  <strong style="white-space: nowrap">2 Devices</strong>
-                </div>
-              </div>
+              <p class="xs muted mt-2" style="line-height: 1.6">
+                Even when your timer pauses at 00:00, our in-seat table menu
+                remains open so you can reorder with Cash or GCash without
+                leaving your seat.
+              </p>
             </div>
 
             <div class="visit-hours-col">
@@ -315,7 +316,7 @@
               >
                 Study Hours
               </div>
-              <div class="mt-2" style="display: grid; gap: 5px">
+              <div class="mt-2" style="display: grid; gap: 6px">
                 <div class="flex-between xs muted">
                   <span>Mon – Fri</span>
                   <span>6:30 AM – 9:00 PM</span>
@@ -335,8 +336,8 @@
 
         <div class="visit-photo-card">
           <img
-            src="/static/editorial/window_sign.svg"
-            alt="Good Coffee Brighter Days sign"
+            src="/static/images/cafe-detail.jpg"
+            alt="Friends sharing craft coffee at BrewMeter"
           />
         </div>
       </section>
@@ -350,7 +351,7 @@
             class="serif-heading"
             style="
               color: #fffdf9;
-              font-size: 1.25rem;
+              font-size: 1.2rem;
               letter-spacing: 0.05em;
               text-transform: uppercase;
             "
@@ -370,17 +371,15 @@
         </div>
 
         <div class="footer-links">
-          <a href="#unlock-pass">Wi-Fi Portal</a>
+          <a href="#unlock-pass">Wi-Fi Pass</a>
           <a href="#craft-highlights">Our Coffee</a>
-          <a href="#visit-us">Study Hours</a>
-          <a href="/cashier">Barista POS</a>
-          <a href="/admin">Owner Admin</a>
+          <a href="#visit-us">Hours</a>
         </div>
       </div>
 
       <div class="site-footer-bottom">
         <span>&copy; 2026 {{ settings.cafe_name }}. All rights reserved.</span>
-        <span>Local Captive Portal &bull; 100% Offline Ready</span>
+        <span>Guest Study Wi-Fi Portal</span>
       </div>
     </footer>
 
