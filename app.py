@@ -23,6 +23,7 @@ from flask import (
 from werkzeug.utils import secure_filename
 
 from database import (
+    default_image_for_item,
     detect_device_label,
     get_db,
     get_settings,
@@ -35,10 +36,12 @@ from database import (
 
 app = Flask(__name__)
 app.secret_key = os.environ.get("BREWMETER_SECRET", secrets.token_hex(24))
-app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB max QR upload
+app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 MB max upload
 
-UPLOAD_FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "uploads")
-os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+BASE_STATIC_UPLOADS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static", "uploads")
+MENU_UPLOAD_FOLDER = os.path.join(BASE_STATIC_UPLOADS, "menu")
+os.makedirs(BASE_STATIC_UPLOADS, exist_ok=True)
+os.makedirs(MENU_UPLOAD_FOLDER, exist_ok=True)
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "svg"}
 
 init_db()
@@ -47,6 +50,21 @@ init_db()
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
+def save_menu_image(file_storage):
+    """Validates and saves an uploaded product photo locally for offline serving."""
+    if not file_storage or not file_storage.filename:
+        return None, None
+    ext = file_storage.filename.rsplit(".", 1)[-1].lower() if "." in file_storage.filename else ""
+    if ext not in ALLOWED_EXTENSIONS:
+        return None, "Only PNG, JPG, JPEG, WEBP, or SVG images are allowed."
+    token = secrets.token_hex(6)
+    safe_base = secure_filename(file_storage.filename.rsplit(".", 1)[0])[:28] or "product"
+    filename = f"{safe_base}_{token}.{ext}"
+    save_path = os.path.join(MENU_UPLOAD_FOLDER, filename)
+    file_storage.save(save_path)
+    return f"/static/uploads/menu/{filename}", None
+
 
 def get_client_ip(conn=None):
     """Returns real client IP. Allows X-Simulated-IP header ONLY in simulation_mode."""
@@ -191,7 +209,6 @@ def claim_voucher_for_device(conn, raw_code, client_ip, user_agent):
     mac = resolve_mac_from_arp(client_ip)
     label = detect_device_label(user_agent)
 
-    # Check if this device (IP or real MAC) is ALREADY bound to this voucher
     existing_devices = conn.execute(
         "SELECT * FROM device_sessions WHERE voucher_id = ? AND is_staff = 0",
         (voucher["id"],),
@@ -213,11 +230,9 @@ def claim_voucher_for_device(conn, raw_code, client_ip, user_agent):
             conn.commit()
             return True, "Welcome back! Your device is already linked to this pass.", voucher["id"]
 
-    # Enforce strict 2-Device Limit
     if len(existing_devices) >= voucher["max_devices"]:
         return False, "2-Device Limit Reached for This Receipt.", None
 
-    # Activate timer if first claim
     if voucher["status"] == "unused" or not voucher["claimed_at"]:
         expires_at = (now + timedelta(minutes=float(voucher["duration_minutes"]))).strftime("%Y-%m-%dT%H:%M:%SZ")
         conn.execute(
@@ -225,7 +240,6 @@ def claim_voucher_for_device(conn, raw_code, client_ip, user_agent):
             (now_iso, expires_at, voucher["id"]),
         )
 
-    # Remove any older non-staff session bindings for this IP so it cleanly switches to the new voucher
     conn.execute("DELETE FROM device_sessions WHERE ip_address = ? AND is_staff = 0", (client_ip,))
 
     conn.execute(
@@ -339,7 +353,6 @@ def api_session_status():
         return jsonify({"ok": False, "error": "No active session"}), 404
 
     now = utc_now()
-    # Update last_seen_at
     conn.execute("UPDATE device_sessions SET last_seen_at = ? WHERE id = ?", (utc_now_iso(), v["device_session_id"]))
     conn.commit()
 
@@ -361,12 +374,14 @@ def api_session_status():
         ).fetchall()
     ]
 
-    menu = [
-        dict(r)
-        for r in conn.execute(
-            "SELECT id, name, category, price_php, bonus_minutes FROM menu_items WHERE is_available = 1 ORDER BY category, price_php"
-        ).fetchall()
-    ]
+    menu = []
+    for r in conn.execute(
+        "SELECT id, name, category, price_php, bonus_minutes, image_path FROM menu_items WHERE is_available = 1 ORDER BY category, name"
+    ).fetchall():
+        item = dict(r)
+        if not item.get("image_path"):
+            item["image_path"] = default_image_for_item(item["name"], item["category"])
+        menu.append(item)
 
     orders = [
         dict(r)
@@ -522,7 +537,6 @@ def api_session_topup():
         conn.close()
         return jsonify({"ok": False, "error": f"Code '{raw_code}' has already been used or claimed."}), 400
 
-    # Mark top-up voucher as merged and apply Rule 4 math to active voucher
     conn.execute("UPDATE vouchers SET status = 'merged', claimed_at = ? WHERE id = ?", (utc_now_iso(), topup_v["id"]))
     new_exp = apply_extension_time(conn, active_v["id"], topup_v["duration_minutes"])
     conn.commit()
@@ -538,7 +552,7 @@ def api_session_topup():
 
 
 # ---------------------------------------------------------------------------
-# 3. Cashier Terminal (/cashier) - Laptop 2
+# 3. Cashier POS Terminal (/cashier) - Laptop 2
 # ---------------------------------------------------------------------------
 
 def require_cashier():
@@ -628,11 +642,147 @@ def api_cashier_generate():
     )
 
 
+@app.route("/api/cashier/pos-checkout", methods=["POST"])
+def api_cashier_pos_checkout():
+    """
+    Visual POS Counter Checkout:
+    Logs the counter order and automatically issues a spend-tiered BrewMeter Wi-Fi Pass QR.
+    """
+    if not require_cashier():
+        return jsonify({"ok": False, "error": "Unauthorized"}), 401
+    data = request.get_json(silent=True) or {}
+    items = data.get("items", [])
+    order_type = str(data.get("order_type", "Dine In")).strip() or "Dine In"
+    table_number = str(data.get("table_number", "Counter")).strip() or "Counter"
+    payment_method = str(data.get("payment_method", "Cash")).strip()
+    pass_override = str(data.get("pass_override", "auto")).strip()
+    try:
+        discount_php = max(0.0, float(data.get("discount_php", 0) or 0))
+    except (ValueError, TypeError):
+        discount_php = 0.0
+
+    if payment_method not in ("Cash", "GCash"):
+        payment_method = "Cash"
+    if not items or not isinstance(items, list):
+        return jsonify({"ok": False, "error": "Add at least one product to the order first."}), 400
+
+    conn = get_db()
+    settings = get_settings(conn)
+
+    subtotal_php = 0.0
+    max_item_bonus = 0
+    summary_parts = []
+    for entry in items:
+        item_id = entry.get("id")
+        qty = int(entry.get("qty", 1))
+        if qty <= 0:
+            continue
+        row = conn.execute(
+            "SELECT name, price_php, bonus_minutes FROM menu_items WHERE id = ? AND is_available = 1",
+            (item_id,),
+        ).fetchone()
+        if not row:
+            conn.close()
+            return jsonify({"ok": False, "error": "One or more selected menu products are unavailable."}), 400
+        subtotal_php += float(row["price_php"]) * qty
+        max_item_bonus = max(max_item_bonus, int(row["bonus_minutes"]))
+        summary_parts.append(f"{qty}x {row['name']}")
+
+    if not summary_parts:
+        conn.close()
+        return jsonify({"ok": False, "error": "Order cart is empty."}), 400
+
+    total_php = max(0.0, subtotal_php - discount_php)
+    items_summary = ", ".join(summary_parts)
+    now_iso = utc_now_iso()
+
+    # Determine Wi-Fi Pass tier
+    duration_minutes = 0.0
+    tier_name = None
+    if pass_override == "3hr":
+        tier_name, duration_minutes = "Drink / Meal Tier (₱120+)", 180.0
+    elif pass_override == "1.5hr":
+        tier_name, duration_minutes = "Snack / Add-On Tier (₱70–₱119)", 90.0
+    elif pass_override == "demo":
+        tier_name, duration_minutes = "Demo Test Tier (1 Min)", 1.0
+    elif pass_override == "none":
+        tier_name, duration_minutes = None, 0.0
+    else:
+        # Automatic Spend-to-Time Tier Rule (Rule 1)
+        if total_php >= 120.0:
+            tier_name, duration_minutes = "Drink / Meal Tier (₱120+)", 180.0
+        elif total_php >= 70.0:
+            tier_name, duration_minutes = "Snack / Add-On Tier (₱70–₱119)", 90.0
+        elif max_item_bonus > 0:
+            tier_name, duration_minutes = f"Menu Bonus ({max_item_bonus}m)", float(max_item_bonus)
+
+    voucher_payload = None
+    voucher_id = None
+    if duration_minutes > 0 and tier_name:
+        code = generate_voucher_code(conn)
+        cur_v = conn.execute(
+            """
+            INSERT INTO vouchers (code, tier_name, duration_minutes, max_devices, status, created_at)
+            VALUES (?, ?, ?, 2, 'unused', ?)
+            """,
+            (code, tier_name, duration_minutes, now_iso),
+        )
+        voucher_id = cur_v.lastrowid
+        portal_host = settings.get("portal_host", "192.168.137.1:3000")
+        claim_url = f"http://{portal_host}/claim?code={code}"
+        voucher_payload = {
+            "id": voucher_id,
+            "code": code,
+            "tier_name": tier_name,
+            "duration_minutes": duration_minutes,
+            "claim_url": claim_url,
+            "qr_svg": make_qr_svg(claim_url),
+        }
+
+    cur_o = conn.execute(
+        """
+        INSERT INTO counter_orders
+        (voucher_id, order_type, table_number, items_summary, subtotal_php, discount_php, total_php, payment_method, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (voucher_id, order_type, table_number, items_summary, subtotal_php, discount_php, total_php, payment_method, now_iso),
+    )
+    order_id = cur_o.lastrowid
+    conn.commit()
+    conn.close()
+
+    return jsonify(
+        {
+            "ok": True,
+            "order": {
+                "id": order_id,
+                "order_type": order_type,
+                "table_number": table_number,
+                "items_summary": items_summary,
+                "subtotal_php": subtotal_php,
+                "discount_php": discount_php,
+                "total_php": total_php,
+                "payment_method": payment_method,
+            },
+            "voucher": voucher_payload,
+        }
+    )
+
+
 @app.route("/api/cashier/dashboard")
 def api_cashier_dashboard():
     if not require_cashier():
         return jsonify({"ok": False, "error": "Unauthorized"}), 401
     conn = get_db()
+    menu_items = []
+    for r in conn.execute(
+        "SELECT id, name, category, price_php, bonus_minutes, image_path FROM menu_items WHERE is_available = 1 ORDER BY category, name"
+    ).fetchall():
+        item = dict(r)
+        if not item.get("image_path"):
+            item["image_path"] = default_image_for_item(item["name"], item["category"])
+        menu_items.append(item)
+
     pending_orders = [
         dict(r)
         for r in conn.execute(
@@ -669,13 +819,27 @@ def api_cashier_dashboard():
             """
         ).fetchall()
     ]
+    recent_counter_orders = [
+        dict(r)
+        for r in conn.execute(
+            """
+            SELECT c.*, v.code AS voucher_code
+            FROM counter_orders c
+            LEFT JOIN vouchers v ON v.id = c.voucher_id
+            ORDER BY c.id DESC
+            LIMIT 12
+            """
+        ).fetchall()
+    ]
     conn.close()
     return jsonify(
         {
             "ok": True,
+            "menu_items": menu_items,
             "pending_orders": pending_orders,
             "recent_orders": recent_orders,
             "recent_vouchers": recent_vouchers,
+            "recent_counter_orders": recent_counter_orders,
         }
     )
 
@@ -777,9 +941,11 @@ def api_admin_dashboard():
     rev_row = conn.execute(
         "SELECT COALESCE(SUM(total_php), 0) AS total_rev, COUNT(*) AS approved_count FROM extension_orders WHERE status = 'approved'"
     ).fetchone()
+    counter_row = conn.execute(
+        "SELECT COALESCE(SUM(total_php), 0) AS counter_rev, COUNT(*) AS counter_count FROM counter_orders"
+    ).fetchone()
     pending_count = conn.execute("SELECT COUNT(*) FROM extension_orders WHERE status = 'pending'").fetchone()[0]
 
-    # Live connected guest devices
     raw_devices = conn.execute(
         """
         SELECT d.id, d.ip_address, d.mac_address, d.device_label, d.is_staff, d.last_seen_at,
@@ -810,9 +976,12 @@ def api_admin_dashboard():
                 d["access_state"] = "PAUSED (00:00)"
         devices.append(d)
 
-    menu_items = [
-        dict(r) for r in conn.execute("SELECT * FROM menu_items ORDER BY category, name").fetchall()
-    ]
+    menu_items = []
+    for r in conn.execute("SELECT * FROM menu_items ORDER BY category, name").fetchall():
+        item = dict(r)
+        if not item.get("image_path"):
+            item["image_path"] = default_image_for_item(item["name"], item["category"])
+        menu_items.append(item)
 
     recent_orders = [
         dict(r)
@@ -833,6 +1002,8 @@ def api_admin_dashboard():
             "ok": True,
             "kpis": {
                 "extension_revenue_php": float(rev_row["total_rev"]),
+                "counter_revenue_php": float(counter_row["counter_rev"]),
+                "counter_orders_count": int(counter_row["counter_count"]),
                 "approved_orders": int(rev_row["approved_count"]),
                 "pending_orders": int(pending_count),
                 "active_study_tables": len(active_voucher_ids),
@@ -885,28 +1056,51 @@ def api_admin_revoke_voucher(voucher_id):
 
 @app.route("/api/admin/menu", methods=["POST"])
 def api_admin_add_menu():
+    """Supports multipart/form-data (with product photo upload) or JSON."""
     if not require_admin():
         return jsonify({"ok": False, "error": "Unauthorized"}), 401
-    data = request.get_json(silent=True) or {}
-    name = str(data.get("name", "")).strip()
-    category = str(data.get("category", "Drinks")).strip()
-    price_php = float(data.get("price_php", 0))
-    bonus_minutes = int(data.get("bonus_minutes", 90))
-    if not name or price_php <= 0 or bonus_minutes <= 0:
-        return jsonify({"ok": False, "error": "Provide valid name, price, and bonus minutes."}), 400
+
+    if request.content_type and "multipart/form-data" in request.content_type:
+        name = str(request.form.get("name", "")).strip()
+        category = str(request.form.get("category", "Coffee")).strip() or "Coffee"
+        try:
+            price_php = float(request.form.get("price_php", 0))
+            bonus_minutes = int(request.form.get("bonus_minutes", 90))
+        except (ValueError, TypeError):
+            return jsonify({"ok": False, "error": "Enter valid numeric price and bonus minutes."}), 400
+
+        uploaded_path, err = save_menu_image(request.files.get("image"))
+        if err:
+            return jsonify({"ok": False, "error": err}), 400
+        image_path = uploaded_path or default_image_for_item(name, category)
+    else:
+        data = request.get_json(silent=True) or {}
+        name = str(data.get("name", "")).strip()
+        category = str(data.get("category", "Coffee")).strip() or "Coffee"
+        try:
+            price_php = float(data.get("price_php", 0))
+            bonus_minutes = int(data.get("bonus_minutes", 90))
+        except (ValueError, TypeError):
+            return jsonify({"ok": False, "error": "Enter valid numeric price and bonus minutes."}), 400
+        image_path = str(data.get("image_path", "")).strip() or default_image_for_item(name, category)
+
+    if not name or price_php <= 0 or bonus_minutes < 0:
+        return jsonify({"ok": False, "error": "Provide a valid product name, price, and bonus minutes."}), 400
+
     conn = get_db()
     cur = conn.execute(
-        "INSERT INTO menu_items (name, category, price_php, bonus_minutes, is_available) VALUES (?, ?, ?, ?, 1)",
-        (name, category, price_php, bonus_minutes),
+        "INSERT INTO menu_items (name, category, price_php, bonus_minutes, image_path, is_available) VALUES (?, ?, ?, ?, ?, 1)",
+        (name, category, price_php, bonus_minutes, image_path),
     )
     conn.commit()
     item_id = cur.lastrowid
     conn.close()
-    return jsonify({"ok": True, "id": item_id})
+    return jsonify({"ok": True, "id": item_id, "image_path": image_path})
 
 
-@app.route("/api/admin/menu/<int:item_id>", methods=["PUT", "DELETE"])
+@app.route("/api/admin/menu/<int:item_id>", methods=["POST", "PUT", "DELETE"])
 def api_admin_edit_menu(item_id):
+    """Supports editing item details + replacing product photo via multipart/form-data or JSON."""
     if not require_admin():
         return jsonify({"ok": False, "error": "Unauthorized"}), 401
     conn = get_db()
@@ -916,25 +1110,42 @@ def api_admin_edit_menu(item_id):
         conn.close()
         return jsonify({"ok": True})
 
-    data = request.get_json(silent=True) or {}
     row = conn.execute("SELECT * FROM menu_items WHERE id = ?", (item_id,)).fetchone()
     if not row:
         conn.close()
-        return jsonify({"ok": False, "error": "Item not found."}), 404
+        return jsonify({"ok": False, "error": "Product not found."}), 404
 
-    name = str(data.get("name", row["name"])).strip()
-    category = str(data.get("category", row["category"])).strip()
-    price_php = float(data.get("price_php", row["price_php"]))
-    bonus_minutes = int(data.get("bonus_minutes", row["bonus_minutes"]))
-    is_available = int(data.get("is_available", row["is_available"]))
+    if request.content_type and "multipart/form-data" in request.content_type:
+        name = str(request.form.get("name", row["name"])).strip() or row["name"]
+        category = str(request.form.get("category", row["category"])).strip() or row["category"]
+        price_php = float(request.form.get("price_php", row["price_php"]))
+        bonus_minutes = int(request.form.get("bonus_minutes", row["bonus_minutes"]))
+        is_available = int(request.form.get("is_available", row["is_available"]))
+        uploaded_path, err = save_menu_image(request.files.get("image"))
+        if err:
+            conn.close()
+            return jsonify({"ok": False, "error": err}), 400
+        image_path = uploaded_path or row["image_path"] or default_image_for_item(name, category)
+    else:
+        data = request.get_json(silent=True) or {}
+        name = str(data.get("name", row["name"])).strip() or row["name"]
+        category = str(data.get("category", row["category"])).strip() or row["category"]
+        price_php = float(data.get("price_php", row["price_php"]))
+        bonus_minutes = int(data.get("bonus_minutes", row["bonus_minutes"]))
+        is_available = int(data.get("is_available", row["is_available"]))
+        image_path = str(data.get("image_path", row["image_path"])).strip() or default_image_for_item(name, category)
 
     conn.execute(
-        "UPDATE menu_items SET name = ?, category = ?, price_php = ?, bonus_minutes = ?, is_available = ? WHERE id = ?",
-        (name, category, price_php, bonus_minutes, is_available, item_id),
+        """
+        UPDATE menu_items
+        SET name = ?, category = ?, price_php = ?, bonus_minutes = ?, image_path = ?, is_available = ?
+        WHERE id = ?
+        """,
+        (name, category, price_php, bonus_minutes, image_path, is_available, item_id),
     )
     conn.commit()
     conn.close()
-    return jsonify({"ok": True})
+    return jsonify({"ok": True, "image_path": image_path})
 
 
 @app.route("/api/admin/settings", methods=["POST"])
@@ -974,7 +1185,7 @@ def api_admin_upload_qr():
         return jsonify({"ok": False, "error": "Only PNG, JPG, WEBP, or SVG allowed."}), 400
 
     filename = secure_filename(f"cafe_gcash_qr.{ext}")
-    save_path = os.path.join(UPLOAD_FOLDER, filename)
+    save_path = os.path.join(BASE_STATIC_UPLOADS, filename)
     file.save(save_path)
     web_path = f"/static/uploads/{filename}"
 
@@ -987,11 +1198,11 @@ def api_admin_upload_qr():
 
 @app.route("/api/admin/export-csv")
 def api_admin_export_csv():
-    """Phase 3 Bonus: CSV Revenue Report Export."""
+    """Phase 3 Bonus: CSV Revenue Report Export (both In-Seat Extensions & Counter POS Sales)."""
     if not require_admin():
         return jsonify({"ok": False, "error": "Unauthorized"}), 401
     conn = get_db()
-    rows = conn.execute(
+    ext_rows = conn.execute(
         """
         SELECT o.id, o.created_at, o.approved_at, v.code AS voucher_code, o.table_number,
                o.items_summary, o.total_php, o.bonus_minutes, o.payment_method, o.gcash_ref_no, o.status
@@ -1000,17 +1211,27 @@ def api_admin_export_csv():
         ORDER BY o.id DESC
         """
     ).fetchall()
+    pos_rows = conn.execute(
+        """
+        SELECT c.id, c.created_at, v.code AS voucher_code, c.order_type, c.table_number,
+               c.items_summary, c.total_php, c.payment_method
+        FROM counter_orders c
+        LEFT JOIN vouchers v ON v.id = c.voucher_id
+        ORDER BY c.id DESC
+        """
+    ).fetchall()
     conn.close()
 
     output = io.StringIO()
     writer = csv.writer(output)
     writer.writerow(
         [
+            "Source",
             "Order ID",
             "Created At (UTC)",
             "Approved At (UTC)",
             "Voucher Code",
-            "Table #",
+            "Table / Type",
             "Items",
             "Total (PHP)",
             "Bonus Minutes",
@@ -1019,8 +1240,18 @@ def api_admin_export_csv():
             "Status",
         ]
     )
-    for r in rows:
-        writer.writerow([r[col] for col in r.keys()])
+    for r in ext_rows:
+        writer.writerow([
+            "In-Seat Extension", r["id"], r["created_at"], r["approved_at"], r["voucher_code"],
+            f"Table {r['table_number']}", r["items_summary"], r["total_php"], r["bonus_minutes"],
+            r["payment_method"], r["gcash_ref_no"] or "", r["status"]
+        ])
+    for r in pos_rows:
+        writer.writerow([
+            "Counter POS", r["id"], r["created_at"], r["created_at"], r["voucher_code"] or "",
+            f"{r['order_type']} ({r['table_number']})", r["items_summary"], r["total_php"], "",
+            r["payment_method"], "", "paid"
+        ])
 
     return Response(
         output.getvalue(),
