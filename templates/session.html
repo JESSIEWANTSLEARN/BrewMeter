@@ -3,41 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ settings.cafe_name }} — Live Wi-Fi Session</title>
+  <title>{{ settings.cafe_name }} — Live Study Session</title>
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
-      <span class="brand-badge">BM</span>
-      <span>{{ settings.cafe_name }}</span>
+      <span class="brand-badge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+  <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+  <line x1="6" y1="2" x2="6" y2="4"/>
+  <line x1="10" y1="2" x2="10" y2="4"/>
+  <line x1="14" y1="2" x2="14" y2="4"/>
+</svg></span>
+      <div>
+        <span>{{ settings.cafe_name }}</span>
+        <span class="brand-sub">Live Wi-Fi &amp; Table Menu</span>
+      </div>
     </div>
     <div class="topbar-meta">
-      <span class="mono" id="hdr-code">{{ voucher_code }}</span>
-      <button class="btn btn-sm btn-outline" style="color:#FFF; border-color:#574B44;" onclick="openTopupModal()">+ Top-Up Code</button>
+      <span class="topbar-pill mono" id="hdr-code">{{ voucher_code }}</span>
+      <button class="btn-topbar" onclick="openTopupModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Top-Up Code
+      </button>
     </div>
   </header>
 
-  <main class="container" style="max-width:860px;">
+  <main class="container-md">
     <!-- Early 15-Minute Amber Nudge Banner -->
     <div id="warn-15m" class="banner banner-amber hidden">
-      Less than 15 minutes left! Order a drink or snack now while your internet is active — your bonus hours will <strong>stack</strong> onto your remaining time and GCash will open seamlessly.
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <div>
+        <strong>Less than 15 minutes remaining!</strong> Order a fresh drink or snack now while your connection is active — your bonus hours will <strong>stack</strong> onto your remaining time and GCash will open seamlessly.
+      </div>
     </div>
 
     <!-- 00:00 Walled Garden Paused Banner -->
     <div id="paused-banner" class="banner banner-red hidden">
-      <strong>Time's up (00:00)!</strong> External internet is paused, but this local café menu stays 100% open. Order a drink or snack below (Cash or GCash) to unlock extra hours for both your devices without leaving your table.
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0; margin-top:2px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div>
+        <strong>Study pass paused at 00:00.</strong> External browsing is paused, but this local café menu stays 100% open. Order a drink or pastry below (Cash or GCash) to unlock extra hours for both your devices without leaving your seat.
+      </div>
     </div>
 
-    <!-- Timer Hero -->
+    <!-- Espresso Timer Hero -->
     <section id="timer-box" class="timer-box">
-      <div class="flex-between" style="justify-content:center; gap:12px;">
-        <span id="status-badge" class="badge badge-green">ONLINE</span>
-        <span class="small" style="color:#D6CBC2;" id="tier-label">Loading...</span>
+      <div class="flex-between" style="justify-content:center; gap:10px;">
+        <span id="status-badge" class="badge badge-green">
+          <span class="pulse-dot"></span> ONLINE
+        </span>
+        <span class="small" style="color:#D8CEC6; font-weight:600;" id="tier-label">Loading pass details...</span>
       </div>
+
       <div id="timer-digits" class="timer-digits">--:--:--</div>
-      <div class="small" style="color:#D6CBC2;">
-        Shared across <strong id="device-slot-text">0 / 2</strong> bound devices
+
+      <div class="timer-progress-track">
+        <div id="timer-progress-fill" class="timer-progress-fill"></div>
+      </div>
+
+      <div class="small" style="color:#D8CEC6;">
+        Shared across <strong id="device-slot-text" style="color:#FFF;">0 / 2</strong> bound devices
       </div>
       <div id="device-chips" class="flex-gap mt-2" style="justify-content:center;"></div>
     </section>
@@ -45,8 +71,13 @@
     <!-- Active / Recent Extension Orders -->
     <section id="orders-card" class="card hidden">
       <div class="card-title">
-        <span>Your Table Extension Orders</span>
-        <span class="small muted">Auto-syncs every 3s</span>
+        <span class="card-title-left">
+          <span class="icon-chip">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          </span>
+          <span>Your Table Extension Orders</span>
+        </span>
+        <span class="badge badge-dark">Live Sync</span>
       </div>
       <div id="orders-list"></div>
     </section>
@@ -54,55 +85,81 @@
     <!-- In-Seat Reorder Menu -->
     <section class="card">
       <div class="card-title">
-        <span>Order From Your Seat &amp; Unlock Extra Wi-Fi</span>
-        <span class="badge badge-dark">No Queuing Needed</span>
+        <span class="card-title-left">
+          <span class="icon-chip">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+  <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+  <line x1="6" y1="2" x2="6" y2="4"/>
+  <line x1="10" y1="2" x2="10" y2="4"/>
+  <line x1="14" y1="2" x2="14" y2="4"/>
+</svg>
+          </span>
+          <span>Order From Your Seat &amp; Extend Wi-Fi</span>
+        </span>
+        <span class="badge badge-green">No Counter Queue</span>
       </div>
-      <p class="muted small mb-2">
-        Tap items to add to your table order. Bonus hours unlock automatically on both bound devices the moment the cashier approves.
+      <p class="muted small mb-3">
+        Select drinks, pastries, or meals to send straight to the counter. Bonus Wi-Fi hours unlock automatically on both bound devices upon approval.
       </p>
+
+      <div id="cat-tabs" class="cat-tabs"></div>
       <div id="menu-container"></div>
     </section>
 
     <!-- Checkout Bar -->
-    <section id="checkout-card" class="card hidden" style="border:2px solid var(--accent);">
+    <section id="checkout-card" class="card hidden" style="border:2px solid var(--accent); background:#FFFDF9;">
       <div class="card-title">
-        <span>Table Order Checkout</span>
+        <span class="card-title-left">
+          <span class="icon-chip">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          </span>
+          <span>Table Order Checkout</span>
+        </span>
         <span id="cart-bonus-badge" class="badge badge-green">+0 mins</span>
       </div>
-      <div id="cart-summary" class="small mb-2"></div>
+
+      <div id="cart-summary" class="small" style="background:var(--surface-alt); padding:10px 13px; border-radius:10px; font-weight:600; color:var(--espresso-soft);"></div>
 
       <div class="grid-2 mt-3">
         <div>
-          <label for="table-number">Table Number</label>
+          <label for="table-number">Your Table Number</label>
           <input type="text" id="table-number" placeholder="e.g. Table 4">
         </div>
         <div>
           <label>Payment Method</label>
           <div class="flex-gap">
-            <button type="button" id="pay-cash-btn" class="btn btn-dark btn-sm" style="flex:1;" onclick="selectPayment('Cash')">Cash at Table</button>
-            <button type="button" id="pay-gcash-btn" class="btn btn-outline btn-sm" style="flex:1;" onclick="selectPayment('GCash')">GCash QR</button>
+            <button type="button" id="pay-cash-btn" class="btn btn-dark btn-sm" style="flex:1; padding:10px;" onclick="selectPayment('Cash')">
+              Cash at Table
+            </button>
+            <button type="button" id="pay-gcash-btn" class="btn btn-outline btn-sm" style="flex:1; padding:10px;" onclick="selectPayment('GCash')">
+              GCash QR
+            </button>
           </div>
         </div>
       </div>
 
       <!-- Single-Phone Friendly GCash Panel -->
-      <div id="gcash-panel" class="hidden mt-3" style="background:var(--gcash-bg); border:1.5px solid #BFDBFE; border-radius:12px; padding:16px;">
+      <div id="gcash-panel" class="hidden mt-3" style="background:var(--gcash-bg); border:1.5px solid var(--gcash-border); border-radius:14px; padding:18px;">
         <div class="grid-2" style="align-items:center;">
           <div style="text-align:center;">
-            <img id="gcash-qr-img" src="/static/default_gcash_qr.svg" alt="Café GCash QR" style="width:170px; height:170px; object-fit:contain; background:#FFF; padding:8px; border-radius:10px; border:1px solid #DBEAFE;">
+            <img id="gcash-qr-img" src="/static/default_gcash_qr.svg" alt="Café GCash QR" style="width:172px; height:172px; object-fit:contain; background:#FFF; padding:8px; border-radius:12px; border:1px solid var(--gcash-border); box-shadow:var(--shadow-sm);">
             <div class="mt-2">
-              <a id="download-qr-btn" href="/static/default_gcash_qr.svg" download="cafe_gcash_qr" class="btn btn-sm btn-outline" style="background:#FFF;">Download QR</a>
+              <a id="download-qr-btn" href="/static/default_gcash_qr.svg" download="cafe_gcash_qr" class="btn btn-sm btn-outline" style="background:#FFF;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download QR
+              </a>
             </div>
           </div>
           <div>
-            <div class="badge badge-blue mb-2">Exact Amount: <span id="gcash-amount">₱0.00</span></div>
-            <div class="small"><strong>Account:</strong> <span id="gcash-acc-name"></span></div>
-            <div class="small mt-2">
-              <strong>GCash #:</strong> <span id="gcash-num" class="mono"></span>
-              <button type="button" class="btn btn-sm btn-gcash" style="margin-left:6px; padding:4px 9px;" onclick="copyGcashNumber()">Copy #</button>
+            <div class="badge badge-blue mb-2">Exact Total: <span id="gcash-amount">₱0.00</span></div>
+            <div class="small"><strong>Account Name:</strong> <span id="gcash-acc-name"></span></div>
+            <div class="small mt-2 flex-gap">
+              <span><strong>GCash #:</strong> <span id="gcash-num" class="mono" style="font-weight:700;"></span></span>
+              <button type="button" class="btn btn-sm btn-gcash" style="padding:4px 10px;" onclick="copyGcashNumber()">Copy #</button>
             </div>
             <p class="small muted mt-2">
-              Paying on one phone? Copy the GCash number or download the QR above, send payment in GCash, then enter the 13-digit Reference Number below.
+              Paying on one phone? Copy the GCash number or download the QR above, send payment in GCash, then paste your 13-digit Reference Number below.
             </p>
             <div class="mt-2">
               <label for="gcash-ref">13-Digit GCash Reference No.</label>
@@ -114,13 +171,13 @@
 
       <div id="checkout-feedback" class="banner hidden mt-3"></div>
 
-      <div class="flex-between mt-3">
+      <div class="flex-between mt-4" style="padding-top:14px; border-top:1px solid var(--border);">
         <div>
           <div class="small muted">Order Total</div>
-          <div style="font-size:1.35rem; font-weight:800;" id="cart-total">₱0.00</div>
+          <div class="serif-heading" style="font-size:1.55rem;" id="cart-total">₱0.00</div>
         </div>
-        <button type="button" id="submit-order-btn" class="btn btn-primary" onclick="submitOrder()">
-          Submit Extension Order
+        <button type="button" id="submit-order-btn" class="btn btn-primary" style="padding:12px 22px;" onclick="submitOrder()">
+          Send Order to Barista
         </button>
       </div>
     </section>
@@ -130,14 +187,14 @@
   <div id="topup-modal" class="modal-backdrop">
     <div class="modal-box">
       <div class="card-title">
-        <span>Top Up With New Receipt Code</span>
+        <span>Top Up With Counter Code</span>
         <button class="btn btn-sm btn-outline" onclick="closeTopupModal()">✕</button>
       </div>
-      <p class="small muted mb-2">
-        Bought another drink at the counter? Enter your new pass code to merge its hours directly into this 2-device session.
+      <p class="small muted mb-3">
+        Bought another drink at the counter? Enter your new receipt code to merge its bonus hours directly into this 2-device session.
       </p>
-      <label for="topup-code-input">New Receipt Code</label>
-      <input type="text" id="topup-code-input" placeholder="BM-9912" style="text-transform:uppercase; font-weight:700; letter-spacing:0.06em;">
+      <label for="topup-code-input">New Receipt Pass Code</label>
+      <input type="text" id="topup-code-input" placeholder="BM-9912" style="font-family:var(--font-mono); text-transform:uppercase; font-weight:800; letter-spacing:0.08em; text-align:center; font-size:1.15rem;">
       <div id="topup-feedback" class="banner hidden mt-2"></div>
       <div class="flex-gap mt-3" style="justify-content:flex-end;">
         <button class="btn btn-outline btn-sm" onclick="closeTopupModal()">Cancel</button>
@@ -146,15 +203,27 @@
     </div>
   </div>
 
+  <div id="toast" class="toast"></div>
+
   <script>
     let state = {
       remainingSeconds: 0,
+      maxSeenSeconds: 180,
       status: 'active',
       menu: [],
+      selectedCategory: 'All',
       cart: {},
       paymentMethod: 'Cash',
       cafe: {}
     };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2400);
+    }
 
     function formatTime(sec) {
       sec = Math.max(0, Math.floor(sec));
@@ -175,19 +244,28 @@
       const badge = document.getElementById('status-badge');
       const warn15 = document.getElementById('warn-15m');
       const pausedBanner = document.getElementById('paused-banner');
+      const progFill = document.getElementById('timer-progress-fill');
 
       digits.textContent = formatTime(state.remainingSeconds);
+
+      if (state.remainingSeconds > state.maxSeenSeconds) {
+        state.maxSeenSeconds = state.remainingSeconds;
+      }
+      const pct = state.maxSeenSeconds > 0
+        ? Math.min(100, Math.max(2, (state.remainingSeconds / state.maxSeenSeconds) * 100))
+        : 0;
+      progFill.style.width = `${pct}%`;
 
       if (state.remainingSeconds <= 0 || state.status !== 'active') {
         box.classList.add('paused');
         badge.className = 'badge badge-red';
-        badge.textContent = state.status === 'revoked' ? 'REVOKED' : 'PAUSED (00:00)';
+        badge.innerHTML = state.status === 'revoked' ? 'REVOKED' : 'PAUSED (00:00)';
         pausedBanner.classList.remove('hidden');
         warn15.classList.add('hidden');
       } else {
         box.classList.remove('paused');
         badge.className = 'badge badge-green';
-        badge.textContent = 'ONLINE';
+        badge.innerHTML = '<span class="pulse-dot"></span> ONLINE';
         pausedBanner.classList.add('hidden');
         if (state.remainingSeconds <= 900) {
           warn15.classList.remove('hidden');
@@ -197,32 +275,52 @@
       }
     }
 
+    function setCategory(cat) {
+      state.selectedCategory = cat;
+      renderMenu();
+    }
+
     function renderMenu() {
+      const tabsEl = document.getElementById('cat-tabs');
       const container = document.getElementById('menu-container');
-      const categories = [...new Set(state.menu.map(i => i.category))];
+      const allCats = ['All', ...new Set(state.menu.map(i => i.category))];
+
+      tabsEl.innerHTML = allCats.map(cat => `
+        <button type="button" class="cat-tab ${state.selectedCategory === cat ? 'active' : ''}" onclick="setCategory('${cat}')">
+          ${cat}
+        </button>
+      `).join('');
+
+      const visibleCats = state.selectedCategory === 'All'
+        ? [...new Set(state.menu.map(i => i.category))]
+        : [state.selectedCategory];
+
       let html = '';
-      for (const cat of categories) {
-        html += `<h3 style="font-size:0.95rem; margin:14px 0 8px; color:var(--espresso-soft);">${cat}</h3>`;
+      for (const cat of visibleCats) {
+        const itemsInCat = state.menu.filter(i => i.category === cat);
+        if (!itemsInCat.length) continue;
+        html += `<h3 class="serif-heading" style="font-size:1rem; margin:16px 0 10px; color:var(--espresso-soft);">${cat}</h3>`;
         html += `<div class="menu-grid">`;
-        for (const item of state.menu.filter(i => i.category === cat)) {
+        for (const item of itemsInCat) {
           const qty = state.cart[item.id] || 0;
           html += `
             <div class="menu-item ${qty > 0 ? 'selected' : ''}">
               <div>
                 <div class="flex-between">
-                  <span class="menu-item-name">${item.name}</span>
-                </div>
-                <div class="flex-between mt-2">
-                  <span class="menu-item-price">₱${Number(item.price_php).toFixed(0)}</span>
+                  <span class="menu-item-cat">${item.category}</span>
                   <span class="badge badge-green">${formatHours(item.bonus_minutes)}</span>
                 </div>
+                <div class="menu-item-name">${item.name}</div>
+                <div class="menu-item-price mt-1">₱${Number(item.price_php).toFixed(0)}</div>
               </div>
-              <div class="flex-between">
+              <div>
                 ${qty === 0
-                  ? `<button class="btn btn-outline btn-sm btn-block" onclick="changeQty(${item.id}, 1)">+ Add to Order</button>`
-                  : `<button class="btn btn-outline btn-sm" onclick="changeQty(${item.id}, -1)">−</button>
-                     <strong>${qty} in cart</strong>
-                     <button class="btn btn-primary btn-sm" onclick="changeQty(${item.id}, 1)">+</button>`
+                  ? `<button type="button" class="btn btn-outline btn-sm btn-block" onclick="changeQty(${item.id}, 1)">+ Add to Order</button>`
+                  : `<div class="stepper-box">
+                       <button type="button" class="btn btn-outline btn-sm" style="padding:5px 11px;" onclick="changeQty(${item.id}, -1)">−</button>
+                       <strong style="font-size:0.9rem;">${qty} in cart</strong>
+                       <button type="button" class="btn btn-primary btn-sm" style="padding:5px 11px;" onclick="changeQty(${item.id}, 1)">+</button>
+                     </div>`
                 }
               </div>
             </div>
@@ -255,9 +353,9 @@
         if (!item) continue;
         total += item.price_php * qty;
         bonus += item.bonus_minutes * qty;
-        parts.push(`${qty}x ${item.name} (₱${(item.price_php * qty).toFixed(0)})`);
+        parts.push(`${qty}× ${item.name} (₱${(item.price_php * qty).toFixed(0)})`);
       }
-      document.getElementById('cart-summary').textContent = parts.join(' • ');
+      document.getElementById('cart-summary').textContent = parts.join('  •  ');
       document.getElementById('cart-total').textContent = `₱${total.toFixed(2)}`;
       document.getElementById('gcash-amount').textContent = `₱${total.toFixed(2)}`;
       document.getElementById('cart-bonus-badge').textContent = `${formatHours(bonus)} Wi-Fi`;
@@ -291,7 +389,7 @@
         document.execCommand('copy');
         document.body.removeChild(tmp);
       }
-      alert('Copied GCash number: ' + num);
+      showToast('Copied GCash number: ' + num);
     }
 
     async function submitOrder() {
@@ -326,6 +424,7 @@
           fb.className = 'banner banner-green mt-3';
           fb.textContent = data.message;
           fb.classList.remove('hidden');
+          showToast('Order sent to counter!');
           await syncStatus();
         }
       } catch (err) {
@@ -363,8 +462,9 @@
         fb.className = 'banner banner-green mt-2';
         fb.textContent = data.message;
         fb.classList.remove('hidden');
+        showToast(data.message);
         await syncStatus();
-        setTimeout(closeTopupModal, 1200);
+        setTimeout(closeTopupModal, 1100);
       }
     }
 
@@ -386,7 +486,7 @@
         document.getElementById('tier-label').textContent = data.voucher.tier_name;
         document.getElementById('device-slot-text').textContent = `${data.devices.length} / ${data.voucher.max_devices}`;
         document.getElementById('device-chips').innerHTML = data.devices.map(d =>
-          `<span class="badge" style="background:rgba(255,255,255,0.14); color:#FFF;">${d.device_label} (${d.ip_address})</span>`
+          `<span class="badge" style="background:rgba(255,255,255,0.12); border-color:rgba(255,255,255,0.18); color:#FAF6F0;">${d.device_label} • <span class="mono">${d.ip_address}</span></span>`
         ).join('');
 
         // Cafe GCash info
@@ -395,7 +495,7 @@
         document.getElementById('gcash-qr-img').src = data.cafe.gcash_qr_path;
         document.getElementById('download-qr-btn').href = data.cafe.gcash_qr_path;
 
-        // Menu (render once or if length changed)
+        // Menu
         if (state.menu.length !== data.menu.length) {
           state.menu = data.menu;
           renderMenu();
@@ -408,10 +508,10 @@
           document.getElementById('orders-list').innerHTML = data.orders.map(o => {
             const cls = o.status === 'approved' ? 'badge-green' : (o.status === 'pending' ? 'badge-amber' : 'badge-red');
             return `
-              <div class="flex-between" style="padding:10px 0; border-bottom:1px solid var(--border);">
+              <div class="flex-between" style="padding:11px 0; border-bottom:1px solid var(--border);">
                 <div>
                   <strong>Table ${o.table_number}</strong> — ${o.items_summary}
-                  <div class="small muted">₱${Number(o.total_php).toFixed(2)} • ${o.payment_method} ${o.gcash_ref_no ? `(Ref: ${o.gcash_ref_no})` : ''} • ${formatHours(o.bonus_minutes)}</div>
+                  <div class="small muted">₱${Number(o.total_php).toFixed(2)} • ${o.payment_method} ${o.gcash_ref_no ? `(Ref: ${o.gcash_ref_no})` : ''} • <strong style="color:var(--green);">${formatHours(o.bonus_minutes)}</strong></div>
                 </div>
                 <span class="badge ${cls}">${o.status.toUpperCase()}</span>
               </div>
@@ -427,7 +527,6 @@
       }
     }
 
-    // 1-second local countdown tick + 3-second server resync
     setInterval(() => {
       if (state.remainingSeconds > 0 && state.status === 'active') {
         state.remainingSeconds -= 1;
