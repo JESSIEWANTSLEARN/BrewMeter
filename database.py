@@ -151,10 +151,10 @@ def init_db():
             seed_menu,
         )
     else:
-        # Backfill default offline illustrations for rows without an image_path
+        # Upgrade empty or legacy SVG placeholder paths to real local photographs
         rows = cur.execute("SELECT id, name, category, image_path FROM menu_items").fetchall()
         for r in rows:
-            if not r["image_path"]:
+            if not r["image_path"] or r["image_path"].startswith("/static/menu_art/"):
                 cur.execute(
                     "UPDATE menu_items SET image_path = ? WHERE id = ?",
                     (default_image_for_item(r["name"], r["category"]), r["id"]),
@@ -165,25 +165,25 @@ def init_db():
 
 
 def default_image_for_item(name, category=""):
-    """Returns a cohesive 100%-offline SVG illustration path based on menu item name/category."""
+    """Returns a local real photograph path based on menu item name/category."""
     text = f"{name or ''} {category or ''}".lower()
     if "matcha" in text or "green tea" in text:
-        return "/static/menu_art/matcha.svg"
+        return "/static/images/menu-matcha.jpg"
     if "strawberry" in text or "berry" in text or "pink" in text:
-        return "/static/menu_art/strawberry_milk.svg"
+        return "/static/images/menu-strawberry.jpg"
     if "cappuccino" in text or "hot" in text or "brewed" in text or "espresso" in text or "refill" in text:
-        return "/static/menu_art/hot_coffee.svg"
+        return "/static/images/menu-hot-coffee.jpg"
     if "croissant" in text or "bun" in text or "pastry" in text or "bread" in text:
-        return "/static/menu_art/croissant.svg"
+        return "/static/images/menu-croissant.jpg"
     if "cookie" in text or "loaf" in text or "cake" in text or "brownie" in text or "muffin" in text:
-        return "/static/menu_art/cookie.svg"
+        return "/static/images/menu-cookie.jpg"
     if "pasta" in text or "pesto" in text or "carbonara" in text or "noodle" in text or "rice" in text:
-        return "/static/menu_art/pasta.svg"
+        return "/static/images/menu-pasta.jpg"
     if "cheese" in text or "sandwich" in text or "toast" in text or "fries" in text or "meal" in text:
-        return "/static/menu_art/sandwich.svg"
+        return "/static/images/menu-sandwich.jpg"
     if "snack" in text:
-        return "/static/menu_art/croissant.svg"
-    return "/static/menu_art/iced_coffee.svg"
+        return "/static/images/menu-croissant.jpg"
+    return "/static/images/menu-iced-latte.jpg"
 
 
 def get_settings(conn=None):
