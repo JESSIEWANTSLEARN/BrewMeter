@@ -1,360 +1,691 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ settings.cafe_name }} — Live Study Session</title>
-  <link rel="stylesheet" href="/static/css/style.css">
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-badge"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
-  <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
-  <line x1="6" y1="2" x2="6" y2="4"/>
-  <line x1="10" y1="2" x2="10" y2="4"/>
-  <line x1="14" y1="2" x2="14" y2="4"/>
-</svg></span>
-      <div>
-        <span>{{ settings.cafe_name }}</span>
-        <span class="brand-sub">Live Wi-Fi &amp; Table Menu</span>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ settings.cafe_name }} — Live Study Session</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge"
+          ><svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+            <line x1="6" y1="2" x2="6" y2="4" />
+            <line x1="10" y1="2" x2="10" y2="4" />
+            <line x1="14" y1="2" x2="14" y2="4" /></svg
+        ></span>
+        <div>
+          <span>{{ settings.cafe_name }}</span>
+          <span class="brand-sub">Live Wi-Fi &amp; Table Menu</span>
+        </div>
       </div>
-    </div>
-    <div class="topbar-meta">
-      <span class="topbar-pill mono" id="hdr-code">{{ voucher_code }}</span>
-      <button class="btn-topbar" onclick="openTopupModal()">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-        Top-Up Code
-      </button>
-    </div>
-  </header>
-
-  <main class="container-md animate-in">
-    <!-- Early 15-Minute Amber Nudge Banner -->
-    <div id="warn-15m" class="banner banner-amber hidden">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0; margin-top:2px;"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-      <div>
-        <strong>Less than 15 minutes remaining!</strong> Order a fresh drink or snack now while your connection is active — your bonus hours will <strong>stack</strong> onto your remaining time and GCash will open seamlessly.
+      <div class="topbar-meta">
+        <span class="topbar-pill mono" id="hdr-code">{{ voucher_code }}</span>
+        <button class="btn-topbar" onclick="openTopupModal()">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+          >
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Top-Up Code
+        </button>
       </div>
-    </div>
+    </header>
 
-    <!-- 00:00 Walled Garden Paused Banner -->
-    <div id="paused-banner" class="banner banner-red hidden">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0; margin-top:2px;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      <div>
-        <strong>Study pass paused at 00:00.</strong> External browsing is paused, but this local café menu stays 100% open. Order a drink or pastry below (Cash or GCash) to unlock extra hours for both your devices without leaving your seat.
-      </div>
-    </div>
-
-    <!-- Espresso Timer Hero with Circular Progress Ring -->
-    <section id="timer-box" class="timer-box">
-      <div class="timer-ring-wrap">
-        <svg class="timer-ring-svg" viewBox="0 0 160 160">
-          <circle class="timer-ring-bg" cx="80" cy="80" r="68"></circle>
-          <circle id="timer-ring-fill" class="timer-ring-fill" cx="80" cy="80" r="68" stroke-dasharray="427.26" stroke-dashoffset="0"></circle>
+    <main class="container-md animate-in">
+      <!-- Early 15-Minute Amber Nudge Banner -->
+      <div id="warn-15m" class="banner banner-amber hidden">
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          style="flex-shrink: 0; margin-top: 2px"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <polyline points="12 6 12 12 16 14" />
         </svg>
-        <div class="timer-ring-center">
-          <div class="xs" style="color:#CBB9AC; text-transform:uppercase; letter-spacing:0.1em; font-weight:700;">Time Left</div>
-          <div id="timer-digits" class="timer-digits">--:--:--</div>
-          <div class="xs" style="color:#A9988C; margin-top:2px;" id="timer-pct-label">Syncing...</div>
+        <div>
+          <strong>Less than 15 minutes remaining!</strong> Order a fresh drink
+          or snack now while your connection is active — your bonus hours will
+          <strong>stack</strong> onto your remaining time and GCash will open
+          seamlessly.
         </div>
       </div>
 
-      <div class="timer-meta-col">
-        <div class="flex-gap mb-2">
-          <span id="status-badge" class="badge badge-green">
-            <span class="pulse-dot"></span> ONLINE
-          </span>
-          <span class="badge" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.18); color:#F3E6D8;" id="tier-label">Loading pass details...</span>
+      <!-- 00:00 Walled Garden Paused Banner -->
+      <div id="paused-banner" class="banner banner-red hidden">
+        <svg
+          width="19"
+          height="19"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          style="flex-shrink: 0; margin-top: 2px"
+        >
+          <path
+            d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"
+          />
+          <line x1="12" y1="9" x2="12" y2="13" />
+          <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+        <div>
+          <strong>Study pass paused at 00:00.</strong> External browsing is
+          paused, but this local café menu stays 100% open. Order a drink or
+          pastry below (Cash or GCash) to unlock extra hours for both your
+          devices without leaving your seat.
+        </div>
+      </div>
+
+      <!-- Espresso Timer Hero with Circular Progress Ring -->
+      <section id="timer-box" class="timer-box">
+        <div class="timer-ring-wrap">
+          <svg class="timer-ring-svg" viewBox="0 0 160 160">
+            <circle class="timer-ring-bg" cx="80" cy="80" r="68"></circle>
+            <circle
+              id="timer-ring-fill"
+              class="timer-ring-fill"
+              cx="80"
+              cy="80"
+              r="68"
+              stroke-dasharray="427.26"
+              stroke-dashoffset="0"
+            ></circle>
+          </svg>
+          <div class="timer-ring-center">
+            <div
+              class="xs"
+              style="
+                color: #cbb9ac;
+                text-transform: uppercase;
+                letter-spacing: 0.1em;
+                font-weight: 700;
+              "
+            >
+              Time Left
+            </div>
+            <div id="timer-digits" class="timer-digits">--:--:--</div>
+            <div
+              class="xs"
+              style="color: #a9988c; margin-top: 2px"
+              id="timer-pct-label"
+            >
+              Syncing...
+            </div>
+          </div>
         </div>
 
-        <h1 class="serif-heading" style="color:#FFFDF9; font-size:1.55rem; line-height:1.22; margin-bottom:6px;">
-          Your Study Session is Live
-        </h1>
-        <p class="small" style="color:#D8CEC6;">
-          Shared across <strong id="device-slot-text" style="color:#FFF;">0 / 2</strong> bound devices. Bonus hours from in-seat reorders unlock on all paired devices automatically.
+        <div class="timer-meta-col">
+          <div class="flex-gap mb-2">
+            <span id="status-badge" class="badge badge-green">
+              <span class="pulse-dot"></span> ONLINE
+            </span>
+            <span
+              class="badge"
+              style="
+                background: rgba(255, 255, 255, 0.1);
+                border-color: rgba(255, 255, 255, 0.18);
+                color: #f3e6d8;
+              "
+              id="tier-label"
+              >Loading pass details...</span
+            >
+          </div>
+
+          <h1
+            class="serif-heading"
+            style="
+              color: #fffdf9;
+              font-size: 1.55rem;
+              line-height: 1.22;
+              margin-bottom: 6px;
+            "
+          >
+            Your Study Session is Live
+          </h1>
+          <p class="small" style="color: #d8cec6">
+            Shared across
+            <strong id="device-slot-text" style="color: #fff">0 / 2</strong>
+            bound devices. Bonus hours from in-seat reorders unlock on all
+            paired devices automatically.
+          </p>
+
+          <div id="device-chips" class="flex-gap mt-3"></div>
+        </div>
+      </section>
+
+      <!-- Active / Recent Extension Orders -->
+      <section id="orders-card" class="card hidden">
+        <div class="card-title">
+          <span class="card-title-left">
+            <span class="icon-chip amber">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+              >
+                <path
+                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
+                />
+                <polyline points="14 2 14 8 20 8" />
+                <line x1="16" y1="13" x2="8" y2="13" />
+                <line x1="16" y1="17" x2="8" y2="17" />
+              </svg>
+            </span>
+            <span>Your Table Extension Orders</span>
+          </span>
+          <span class="badge badge-dark"
+            ><span class="pulse-dot"></span> Live Sync</span
+          >
+        </div>
+        <div id="orders-list"></div>
+      </section>
+
+      <!-- In-Seat Reorder Menu -->
+      <section class="card" id="menu-section">
+        <div class="card-title">
+          <span class="card-title-left">
+            <span class="icon-chip">
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.1"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+                <line x1="6" y1="2" x2="6" y2="4" />
+                <line x1="10" y1="2" x2="10" y2="4" />
+                <line x1="14" y1="2" x2="14" y2="4" />
+              </svg>
+            </span>
+            <span>Order From Your Seat &amp; Extend Wi-Fi</span>
+          </span>
+          <span class="badge badge-green">Zero Counter Queue</span>
+        </div>
+        <p class="muted small mb-3">
+          Tap any handcrafted drink, pastry, or study meal below. Once the
+          barista approves your table order, bonus Wi-Fi time adds instantly.
         </p>
 
-        <div id="device-chips" class="flex-gap mt-3"></div>
-      </div>
-    </section>
-
-    <!-- Active / Recent Extension Orders -->
-    <section id="orders-card" class="card hidden">
-      <div class="card-title">
-        <span class="card-title-left">
-          <span class="icon-chip amber">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-          </span>
-          <span>Your Table Extension Orders</span>
-        </span>
-        <span class="badge badge-dark"><span class="pulse-dot"></span> Live Sync</span>
-      </div>
-      <div id="orders-list"></div>
-    </section>
-
-    <!-- In-Seat Reorder Menu -->
-    <section class="card" id="menu-section">
-      <div class="card-title">
-        <span class="card-title-left">
-          <span class="icon-chip">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
-              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
-              <line x1="6" y1="2" x2="6" y2="4"/>
-              <line x1="10" y1="2" x2="10" y2="4"/>
-              <line x1="14" y1="2" x2="14" y2="4"/>
+        <div class="menu-toolbar">
+          <div id="cat-tabs" class="cat-tabs"></div>
+          <div class="search-wrap" style="min-width: 210px; flex: 0 1 260px">
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.3"
+            >
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
             </svg>
+            <input
+              type="search"
+              id="menu-search"
+              placeholder="Search drinks, snacks..."
+              oninput="onMenuSearch(this.value)"
+            />
+          </div>
+        </div>
+
+        <div id="menu-container"></div>
+      </section>
+
+      <!-- Checkout Bar -->
+      <section
+        id="checkout-card"
+        class="card hidden"
+        style="border: 2px solid var(--accent); background: #fffdf9"
+      >
+        <div class="card-title">
+          <span class="card-title-left">
+            <span class="icon-chip green">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+              >
+                <circle cx="9" cy="21" r="1" />
+                <circle cx="20" cy="21" r="1" />
+                <path
+                  d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"
+                />
+              </svg>
+            </span>
+            <span>Table Order Checkout</span>
           </span>
-          <span>Order From Your Seat &amp; Extend Wi-Fi</span>
-        </span>
-        <span class="badge badge-green">Zero Counter Queue</span>
-      </div>
-      <p class="muted small mb-3">
-        Tap any handcrafted drink, pastry, or study meal below. Once the barista approves your table order, bonus Wi-Fi time adds instantly.
-      </p>
-
-      <div class="menu-toolbar">
-        <div id="cat-tabs" class="cat-tabs"></div>
-        <div class="search-wrap" style="min-width:210px; flex:0 1 260px;">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="search" id="menu-search" placeholder="Search drinks, snacks..." oninput="onMenuSearch(this.value)">
-        </div>
-      </div>
-
-      <div id="menu-container"></div>
-    </section>
-
-    <!-- Checkout Bar -->
-    <section id="checkout-card" class="card hidden" style="border:2px solid var(--accent); background:#FFFDF9;">
-      <div class="card-title">
-        <span class="card-title-left">
-          <span class="icon-chip green">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-          </span>
-          <span>Table Order Checkout</span>
-        </span>
-        <div class="flex-gap">
-          <span id="cart-bonus-badge" class="badge badge-green">+0 mins</span>
-          <button type="button" class="btn btn-xs btn-outline" onclick="clearCart()">Clear Cart</button>
-        </div>
-      </div>
-
-      <div id="cart-summary" class="small" style="background:var(--surface-alt); padding:12px 14px; border-radius:11px; font-weight:600; color:var(--espresso-soft); border:1px solid var(--border);"></div>
-
-      <div class="grid-2 mt-3">
-        <div>
-          <label for="table-number">Your Table Number</label>
-          <input type="text" id="table-number" placeholder="e.g. Table 4">
-        </div>
-        <div>
-          <label>Payment Method</label>
           <div class="flex-gap">
-            <button type="button" id="pay-cash-btn" class="btn btn-dark btn-sm" style="flex:1; padding:11px;" onclick="selectPayment('Cash')">
-              Cash at Table
-            </button>
-            <button type="button" id="pay-gcash-btn" class="btn btn-outline btn-sm" style="flex:1; padding:11px;" onclick="selectPayment('GCash')">
-              GCash QR
+            <span id="cart-bonus-badge" class="badge badge-green">+0 mins</span>
+            <button
+              type="button"
+              class="btn btn-xs btn-outline"
+              onclick="clearCart()"
+            >
+              Clear Cart
             </button>
           </div>
         </div>
-      </div>
 
-      <!-- Single-Phone Friendly GCash Panel -->
-      <div id="gcash-panel" class="hidden mt-3" style="background:var(--gcash-bg); border:1.5px solid var(--gcash-border); border-radius:15px; padding:18px;">
-        <div class="grid-2" style="align-items:center;">
-          <div style="text-align:center;">
-            <img id="gcash-qr-img" src="/static/default_gcash_qr.svg" alt="Café GCash QR" style="width:176px; height:176px; object-fit:contain; background:#FFF; padding:9px; border-radius:14px; border:1px solid var(--gcash-border); box-shadow:var(--shadow-sm);">
-            <div class="mt-2">
-              <a id="download-qr-btn" href="/static/default_gcash_qr.svg" download="cafe_gcash_qr" class="btn btn-sm btn-outline" style="background:#FFF;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                Save QR Image
-              </a>
-            </div>
+        <div
+          id="cart-summary"
+          class="small"
+          style="
+            background: var(--surface-alt);
+            padding: 12px 14px;
+            border-radius: 11px;
+            font-weight: 600;
+            color: var(--espresso-soft);
+            border: 1px solid var(--border);
+          "
+        ></div>
+
+        <div class="grid-2 mt-3">
+          <div>
+            <label for="table-number">Your Table Number</label>
+            <input type="text" id="table-number" placeholder="e.g. Table 4" />
           </div>
           <div>
-            <div class="badge badge-blue mb-2">Exact Total: <span id="gcash-amount">₱0.00</span></div>
-            <div class="small"><strong>Account Name:</strong> <span id="gcash-acc-name"></span></div>
-            <div class="small mt-2 flex-gap">
-              <span><strong>GCash #:</strong> <span id="gcash-num" class="mono" style="font-weight:700;"></span></span>
-              <button type="button" class="btn btn-xs btn-gcash" onclick="copyGcashNumber()">Copy #</button>
-            </div>
-            <p class="xs muted mt-2">
-              Paying on one phone? Copy the GCash number or save the QR above, send payment in GCash, then paste your 13-digit Reference Number below.
-            </p>
-            <div class="mt-2">
-              <label for="gcash-ref">13-Digit GCash Reference No.</label>
-              <input type="text" id="gcash-ref" maxlength="16" placeholder="e.g. 1029384756123" class="mono">
+            <label>Payment Method</label>
+            <div class="flex-gap">
+              <button
+                type="button"
+                id="pay-cash-btn"
+                class="btn btn-dark btn-sm"
+                style="flex: 1; padding: 11px"
+                onclick="selectPayment('Cash')"
+              >
+                Cash at Table
+              </button>
+              <button
+                type="button"
+                id="pay-gcash-btn"
+                class="btn btn-outline btn-sm"
+                style="flex: 1; padding: 11px"
+                onclick="selectPayment('GCash')"
+              >
+                GCash QR
+              </button>
             </div>
           </div>
         </div>
-      </div>
 
-      <div id="checkout-feedback" class="banner hidden mt-3"></div>
-
-      <div class="flex-between mt-4" style="padding-top:14px; border-top:1px solid var(--border);">
-        <div>
-          <div class="small muted">Order Total</div>
-          <div class="serif-heading" style="font-size:1.65rem;" id="cart-total">₱0.00</div>
+        <!-- Single-Phone Friendly GCash Panel -->
+        <div
+          id="gcash-panel"
+          class="hidden mt-3"
+          style="
+            background: var(--gcash-bg);
+            border: 1.5px solid var(--gcash-border);
+            border-radius: 15px;
+            padding: 18px;
+          "
+        >
+          <div class="grid-2" style="align-items: center">
+            <div style="text-align: center">
+              <img
+                id="gcash-qr-img"
+                src="/static/default_gcash_qr.svg"
+                alt="Café GCash QR"
+                style="
+                  width: 176px;
+                  height: 176px;
+                  object-fit: contain;
+                  background: #fff;
+                  padding: 9px;
+                  border-radius: 14px;
+                  border: 1px solid var(--gcash-border);
+                  box-shadow: var(--shadow-sm);
+                "
+              />
+              <div class="mt-2">
+                <a
+                  id="download-qr-btn"
+                  href="/static/default_gcash_qr.svg"
+                  download="cafe_gcash_qr"
+                  class="btn btn-sm btn-outline"
+                  style="background: #fff"
+                >
+                  <svg
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                  >
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="7 10 12 15 17 10" />
+                    <line x1="12" y1="15" x2="12" y2="3" />
+                  </svg>
+                  Save QR Image
+                </a>
+              </div>
+            </div>
+            <div>
+              <div class="badge badge-blue mb-2">
+                Exact Total: <span id="gcash-amount">₱0.00</span>
+              </div>
+              <div class="small">
+                <strong>Account Name:</strong> <span id="gcash-acc-name"></span>
+              </div>
+              <div class="small mt-2 flex-gap">
+                <span
+                  ><strong>GCash #:</strong>
+                  <span
+                    id="gcash-num"
+                    class="mono"
+                    style="font-weight: 700"
+                  ></span
+                ></span>
+                <button
+                  type="button"
+                  class="btn btn-xs btn-gcash"
+                  onclick="copyGcashNumber()"
+                >
+                  Copy #
+                </button>
+              </div>
+              <p class="xs muted mt-2">
+                Paying on one phone? Copy the GCash number or save the QR above,
+                send payment in GCash, then paste your 13-digit Reference Number
+                below.
+              </p>
+              <div class="mt-2">
+                <label for="gcash-ref">13-Digit GCash Reference No.</label>
+                <input
+                  type="text"
+                  id="gcash-ref"
+                  maxlength="16"
+                  placeholder="e.g. 1029384756123"
+                  class="mono"
+                />
+              </div>
+            </div>
+          </div>
         </div>
-        <button type="button" id="submit-order-btn" class="btn btn-primary" style="padding:13px 24px;" onclick="submitOrder()">
-          Send Order to Barista
-        </button>
-      </div>
-    </section>
-  </main>
 
-  <!-- Sticky Floating Cart Bar -->
-  <div id="floating-cart-bar" class="floating-cart-bar">
-    <div>
-      <div class="flex-gap">
-        <strong id="float-cart-count" style="font-size:0.95rem;">0 items</strong>
-        <span id="float-cart-bonus" class="badge badge-green" style="font-size:0.7rem;">+0 Hrs</span>
+        <div id="checkout-feedback" class="banner hidden mt-3"></div>
+
+        <div
+          class="flex-between mt-4"
+          style="padding-top: 14px; border-top: 1px solid var(--border)"
+        >
+          <div>
+            <div class="small muted">Order Total</div>
+            <div
+              class="serif-heading"
+              style="font-size: 1.65rem"
+              id="cart-total"
+            >
+              ₱0.00
+            </div>
+          </div>
+          <button
+            type="button"
+            id="submit-order-btn"
+            class="btn btn-primary"
+            style="padding: 13px 24px"
+            onclick="submitOrder()"
+          >
+            Send Order to Barista
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Sticky Floating Cart Bar -->
+    <div id="floating-cart-bar" class="floating-cart-bar">
+      <div>
+        <div class="flex-gap">
+          <strong id="float-cart-count" style="font-size: 0.95rem"
+            >0 items</strong
+          >
+          <span
+            id="float-cart-bonus"
+            class="badge badge-green"
+            style="font-size: 0.7rem"
+            >+0 Hrs</span
+          >
+        </div>
+        <div class="xs" style="color: #d8cec6; margin-top: 2px">
+          Total:
+          <strong id="float-cart-total" style="color: #fff">₱0.00</strong>
+        </div>
       </div>
-      <div class="xs" style="color:#D8CEC6; margin-top:2px;">Total: <strong id="float-cart-total" style="color:#FFF;">₱0.00</strong></div>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        onclick="scrollToCheckout()"
+      >
+        Review &amp; Order
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+        >
+          <polyline points="9 18 15 12 9 6" />
+        </svg>
+      </button>
     </div>
-    <button type="button" class="btn btn-primary btn-sm" onclick="scrollToCheckout()">
-      Review &amp; Order
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
-    </button>
-  </div>
 
-  <!-- Flow D: Top-Up Code Modal -->
-  <div id="topup-modal" class="modal-backdrop" onclick="if(event.target===this) closeTopupModal()">
-    <div class="modal-box">
-      <div class="card-title">
-        <span>Top Up With Counter Code</span>
-        <button class="btn btn-xs btn-outline" onclick="closeTopupModal()">✕</button>
-      </div>
-      <p class="small muted mb-3">
-        Bought another drink at the counter? Enter your new receipt code to merge its bonus hours directly into this 2-device session.
-      </p>
-      <label for="topup-code-input">New Receipt Pass Code</label>
-      <input type="text" id="topup-code-input" class="portal-code-input" placeholder="BM-9912" maxlength="7" onkeydown="if(event.key==='Enter') submitTopup()">
-      <div id="topup-feedback" class="banner hidden mt-2"></div>
-      <div class="flex-gap mt-3" style="justify-content:flex-end;">
-        <button class="btn btn-outline btn-sm" onclick="closeTopupModal()">Cancel</button>
-        <button class="btn btn-primary btn-sm" onclick="submitTopup()">Merge Hours</button>
+    <!-- Flow D: Top-Up Code Modal -->
+    <div
+      id="topup-modal"
+      class="modal-backdrop"
+      onclick="if (event.target === this) closeTopupModal();"
+    >
+      <div class="modal-box">
+        <div class="card-title">
+          <span>Top Up With Counter Code</span>
+          <button class="btn btn-xs btn-outline" onclick="closeTopupModal()">
+            ✕
+          </button>
+        </div>
+        <p class="small muted mb-3">
+          Bought another drink at the counter? Enter your new receipt code to
+          merge its bonus hours directly into this 2-device session.
+        </p>
+        <label for="topup-code-input">New Receipt Pass Code</label>
+        <input
+          type="text"
+          id="topup-code-input"
+          class="portal-code-input"
+          placeholder="BM-9912"
+          maxlength="7"
+          onkeydown="if (event.key === 'Enter') submitTopup();"
+        />
+        <div id="topup-feedback" class="banner hidden mt-2"></div>
+        <div class="flex-gap mt-3" style="justify-content: flex-end">
+          <button class="btn btn-outline btn-sm" onclick="closeTopupModal()">
+            Cancel
+          </button>
+          <button class="btn btn-primary btn-sm" onclick="submitTopup()">
+            Merge Hours
+          </button>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div id="toast" class="toast"></div>
+    <div id="toast" class="toast"></div>
 
-  <script>
-    const RING_CIRCUMFERENCE = 2 * Math.PI * 68;
+    <script>
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 68;
 
-    let state = {
-      remainingSeconds: 0,
-      maxSeenSeconds: 180,
-      status: 'active',
-      menu: [],
-      menuSignature: '',
-      selectedCategory: 'All',
-      searchQuery: '',
-      cart: {},
-      paymentMethod: 'Cash',
-      cafe: {}
-    };
+      let state = {
+        remainingSeconds: 0,
+        maxSeenSeconds: 180,
+        status: "active",
+        menu: [],
+        menuSignature: "",
+        selectedCategory: "All",
+        searchQuery: "",
+        cart: {},
+        paymentMethod: "Cash",
+        cafe: {},
+      };
 
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2400);
-    }
-
-    function escapeHtml(str) {
-      return String(str || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-    }
-
-    function formatTime(sec) {
-      sec = Math.max(0, Math.floor(sec));
-      const h = String(Math.floor(sec / 3600)).padStart(2, '0');
-      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
-      const s = String(sec % 60).padStart(2, '0');
-      return `${h}:${m}:${s}`;
-    }
-
-    function formatHours(mins) {
-      if (!mins) return 'No Bonus';
-      const hrs = mins / 60;
-      return Number.isInteger(hrs) ? `+${hrs} Hr${hrs > 1 ? 's' : ''}` : `+${hrs.toFixed(1)} Hrs`;
-    }
-
-    function updateTimerUI() {
-      const digits = document.getElementById('timer-digits');
-      const box = document.getElementById('timer-box');
-      const badge = document.getElementById('status-badge');
-      const warn15 = document.getElementById('warn-15m');
-      const pausedBanner = document.getElementById('paused-banner');
-      const ringFill = document.getElementById('timer-ring-fill');
-      const pctLabel = document.getElementById('timer-pct-label');
-
-      digits.textContent = formatTime(state.remainingSeconds);
-
-      if (state.remainingSeconds > state.maxSeenSeconds) {
-        state.maxSeenSeconds = state.remainingSeconds;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(el._t);
+        el._t = setTimeout(() => el.classList.remove("show"), 2400);
       }
-      const ratio = state.maxSeenSeconds > 0
-        ? Math.min(1, Math.max(0, state.remainingSeconds / state.maxSeenSeconds))
-        : 0;
 
-      if (state.remainingSeconds <= 0 || state.status !== 'active') {
-        box.classList.remove('warning');
-        box.classList.add('paused');
-        badge.className = 'badge badge-red';
-        badge.innerHTML = state.status === 'revoked' ? 'REVOKED' : 'PAUSED (00:00)';
-        pausedBanner.classList.remove('hidden');
-        warn15.classList.add('hidden');
-        ringFill.style.strokeDashoffset = RING_CIRCUMFERENCE;
-        pctLabel.textContent = '0% remaining';
-      } else {
-        box.classList.remove('paused');
-        const isWarn = state.remainingSeconds <= 900;
-        box.classList.toggle('warning', isWarn);
-        badge.className = isWarn ? 'badge badge-amber' : 'badge badge-green';
-        badge.innerHTML = isWarn
-          ? '<span class="pulse-dot amber"></span> ENDING SOON'
-          : '<span class="pulse-dot"></span> ONLINE';
-        pausedBanner.classList.add('hidden');
-        warn15.classList.toggle('hidden', !isWarn);
-        ringFill.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
-        pctLabel.textContent = `${Math.round(ratio * 100)}% remaining`;
+      function escapeHtml(str) {
+        return String(str || "").replace(
+          /[&<>"']/g,
+          (m) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[m],
+        );
       }
-    }
 
-    function setCategory(cat) {
-      state.selectedCategory = cat;
-      renderMenu();
-    }
+      function formatTime(sec) {
+        sec = Math.max(0, Math.floor(sec));
+        const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+        const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return `${h}:${m}:${s}`;
+      }
 
-    function onMenuSearch(val) {
-      state.searchQuery = val.trim().toLowerCase();
-      renderMenu();
-    }
+      function formatHours(mins) {
+        if (!mins) return "No Bonus";
+        const hrs = mins / 60;
+        return Number.isInteger(hrs)
+          ? `+${hrs} Hr${hrs > 1 ? "s" : ""}`
+          : `+${hrs.toFixed(1)} Hrs`;
+      }
 
-    function renderMenu() {
-      const tabsEl = document.getElementById('cat-tabs');
-      const container = document.getElementById('menu-container');
-      const allCats = ['All', ...new Set(state.menu.map(i => i.category))];
+      function updateTimerUI() {
+        const digits = document.getElementById("timer-digits");
+        const box = document.getElementById("timer-box");
+        const badge = document.getElementById("status-badge");
+        const warn15 = document.getElementById("warn-15m");
+        const pausedBanner = document.getElementById("paused-banner");
+        const ringFill = document.getElementById("timer-ring-fill");
+        const pctLabel = document.getElementById("timer-pct-label");
 
-      tabsEl.innerHTML = allCats.map(cat => `
-        <button type="button" class="cat-tab ${state.selectedCategory === cat ? 'active' : ''}" onclick="setCategory('${escapeHtml(cat)}')">
+        digits.textContent = formatTime(state.remainingSeconds);
+
+        if (state.remainingSeconds > state.maxSeenSeconds) {
+          state.maxSeenSeconds = state.remainingSeconds;
+        }
+        const ratio =
+          state.maxSeenSeconds > 0
+            ? Math.min(
+                1,
+                Math.max(0, state.remainingSeconds / state.maxSeenSeconds),
+              )
+            : 0;
+
+        if (state.remainingSeconds <= 0 || state.status !== "active") {
+          box.classList.remove("warning");
+          box.classList.add("paused");
+          badge.className = "badge badge-red";
+          badge.innerHTML =
+            state.status === "revoked" ? "REVOKED" : "PAUSED (00:00)";
+          pausedBanner.classList.remove("hidden");
+          warn15.classList.add("hidden");
+          ringFill.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          pctLabel.textContent = "0% remaining";
+        } else {
+          box.classList.remove("paused");
+          const isWarn = state.remainingSeconds <= 900;
+          box.classList.toggle("warning", isWarn);
+          badge.className = isWarn ? "badge badge-amber" : "badge badge-green";
+          badge.innerHTML = isWarn
+            ? '<span class="pulse-dot amber"></span> ENDING SOON'
+            : '<span class="pulse-dot"></span> ONLINE';
+          pausedBanner.classList.add("hidden");
+          warn15.classList.toggle("hidden", !isWarn);
+          ringFill.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
+          pctLabel.textContent = `${Math.round(ratio * 100)}% remaining`;
+        }
+      }
+
+      function setCategory(cat) {
+        state.selectedCategory = cat;
+        renderMenu();
+      }
+
+      function onMenuSearch(val) {
+        state.searchQuery = val.trim().toLowerCase();
+        renderMenu();
+      }
+
+      function renderMenu() {
+        const tabsEl = document.getElementById("cat-tabs");
+        const container = document.getElementById("menu-container");
+        const allCats = ["All", ...new Set(state.menu.map((i) => i.category))];
+
+        tabsEl.innerHTML = allCats
+          .map(
+            (cat) => `
+        <button type="button" class="cat-tab ${state.selectedCategory === cat ? "active" : ""}" onclick="setCategory('${escapeHtml(cat)}')">
           ${escapeHtml(cat)}
         </button>
-      `).join('');
+      `,
+          )
+          .join("");
 
-      const filtered = state.menu.filter(item => {
-        const catOk = state.selectedCategory === 'All' || item.category === state.selectedCategory;
-        const qOk = !state.searchQuery || item.name.toLowerCase().includes(state.searchQuery) || item.category.toLowerCase().includes(state.searchQuery);
-        return catOk && qOk;
-      });
+        const filtered = state.menu.filter((item) => {
+          const catOk =
+            state.selectedCategory === "All" ||
+            item.category === state.selectedCategory;
+          const qOk =
+            !state.searchQuery ||
+            item.name.toLowerCase().includes(state.searchQuery) ||
+            item.category.toLowerCase().includes(state.searchQuery);
+          return catOk && qOk;
+        });
 
-      if (filtered.length === 0) {
-        container.innerHTML = `
+        if (filtered.length === 0) {
+          container.innerHTML = `
           <div class="empty-state">
             <div class="empty-state-icon">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
@@ -363,25 +694,26 @@
             <div class="xs muted mt-1">Try another keyword or switch back to All categories.</div>
           </div>
         `;
-        renderCheckout();
-        return;
-      }
+          renderCheckout();
+          return;
+        }
 
-      const visibleCats = [...new Set(filtered.map(i => i.category))];
-      let html = '';
-      for (const cat of visibleCats) {
-        const itemsInCat = filtered.filter(i => i.category === cat);
-        html += `<h3 class="serif-heading" style="font-size:1.02rem; margin:16px 0 11px; color:var(--espresso-soft);">${escapeHtml(cat)}</h3>`;
-        html += `<div class="menu-grid">`;
-        for (const item of itemsInCat) {
-          const qty = state.cart[item.id] || 0;
-          const imgSrc = item.image_path || '/static/menu_art/iced_coffee.svg';
-          html += `
-            <div class="menu-item ${qty > 0 ? 'selected' : ''}">
+        const visibleCats = [...new Set(filtered.map((i) => i.category))];
+        let html = "";
+        for (const cat of visibleCats) {
+          const itemsInCat = filtered.filter((i) => i.category === cat);
+          html += `<h3 class="serif-heading" style="font-size:1.02rem; margin:16px 0 11px; color:var(--espresso-soft);">${escapeHtml(cat)}</h3>`;
+          html += `<div class="menu-grid">`;
+          for (const item of itemsInCat) {
+            const qty = state.cart[item.id] || 0;
+            const imgSrc =
+              item.image_path || "/static/menu_art/iced_coffee.svg";
+            html += `
+            <div class="menu-item ${qty > 0 ? "selected" : ""}">
               <div class="menu-item-media">
                 <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.name)}" loading="lazy">
                 <span class="menu-bonus-pill">${formatHours(item.bonus_minutes)} Wi-Fi</span>
-                ${qty > 0 ? `<span class="menu-qty-pill">${qty}×</span>` : ''}
+                ${qty > 0 ? `<span class="menu-qty-pill">${qty}×</span>` : ""}
               </div>
               <div class="menu-item-body">
                 <div>
@@ -390,9 +722,10 @@
                   <div class="menu-item-price mt-1">₱${Number(item.price_php).toFixed(0)}</div>
                 </div>
                 <div>
-                  ${qty === 0
-                    ? `<button type="button" class="btn btn-outline btn-sm btn-block" onclick="changeQty(${item.id}, 1)">+ Add to Table Order</button>`
-                    : `<div class="stepper-box">
+                  ${
+                    qty === 0
+                      ? `<button type="button" class="btn btn-outline btn-sm btn-block" onclick="changeQty(${item.id}, 1)">+ Add to Table Order</button>`
+                      : `<div class="stepper-box">
                          <button type="button" class="btn btn-outline btn-xs" style="padding:5px 12px;" onclick="changeQty(${item.id}, -1)">−</button>
                          <strong style="font-size:0.86rem;">${qty} in cart</strong>
                          <button type="button" class="btn btn-primary btn-xs" style="padding:5px 12px;" onclick="changeQty(${item.id}, 1)">+</button>
@@ -402,241 +735,276 @@
               </div>
             </div>
           `;
+          }
+          html += `</div>`;
         }
-        html += `</div>`;
+        container.innerHTML = html;
+        renderCheckout();
       }
-      container.innerHTML = html;
-      renderCheckout();
-    }
 
-    function changeQty(id, delta) {
-      const next = (state.cart[id] || 0) + delta;
-      if (next <= 0) delete state.cart[id];
-      else state.cart[id] = next;
-      renderMenu();
-    }
-
-    function clearCart() {
-      state.cart = {};
-      renderMenu();
-    }
-
-    function scrollToCheckout() {
-      const el = document.getElementById('checkout-card');
-      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    function renderCheckout() {
-      const card = document.getElementById('checkout-card');
-      const floatBar = document.getElementById('floating-cart-bar');
-      const entries = Object.entries(state.cart);
-      if (entries.length === 0) {
-        card.classList.add('hidden');
-        floatBar.classList.remove('visible');
-        return;
+      function changeQty(id, delta) {
+        const next = (state.cart[id] || 0) + delta;
+        if (next <= 0) delete state.cart[id];
+        else state.cart[id] = next;
+        renderMenu();
       }
-      card.classList.remove('hidden');
-      floatBar.classList.add('visible');
 
-      let total = 0, bonus = 0, totalQty = 0, parts = [];
-      for (const [idStr, qty] of entries) {
-        const item = state.menu.find(m => m.id === Number(idStr));
-        if (!item) continue;
-        total += item.price_php * qty;
-        bonus += item.bonus_minutes * qty;
-        totalQty += qty;
-        parts.push(`${qty}× ${item.name} (₱${(item.price_php * qty).toFixed(0)})`);
+      function clearCart() {
+        state.cart = {};
+        renderMenu();
       }
-      document.getElementById('cart-summary').textContent = parts.join('  •  ');
-      document.getElementById('cart-total').textContent = `₱${total.toFixed(2)}`;
-      document.getElementById('gcash-amount').textContent = `₱${total.toFixed(2)}`;
-      document.getElementById('cart-bonus-badge').textContent = `${formatHours(bonus)} Wi-Fi`;
 
-      document.getElementById('float-cart-count').textContent = `${totalQty} item${totalQty > 1 ? 's' : ''} selected`;
-      document.getElementById('float-cart-total').textContent = `₱${total.toFixed(2)}`;
-      document.getElementById('float-cart-bonus').textContent = `${formatHours(bonus)} Wi-Fi`;
-    }
-
-    function selectPayment(method) {
-      state.paymentMethod = method;
-      const cashBtn = document.getElementById('pay-cash-btn');
-      const gcashBtn = document.getElementById('pay-gcash-btn');
-      const gcashPanel = document.getElementById('gcash-panel');
-      if (method === 'Cash') {
-        cashBtn.className = 'btn btn-dark btn-sm';
-        gcashBtn.className = 'btn btn-outline btn-sm';
-        gcashPanel.classList.add('hidden');
-      } else {
-        cashBtn.className = 'btn btn-outline btn-sm';
-        gcashBtn.className = 'btn btn-gcash btn-sm';
-        gcashPanel.classList.remove('hidden');
+      function scrollToCheckout() {
+        const el = document.getElementById("checkout-card");
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
       }
-    }
 
-    function copyGcashNumber() {
-      const num = state.cafe.gcash_number || '';
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(num);
-      } else {
-        const tmp = document.createElement('input');
-        tmp.value = num;
-        document.body.appendChild(tmp);
-        tmp.select();
-        document.execCommand('copy');
-        document.body.removeChild(tmp);
+      function renderCheckout() {
+        const card = document.getElementById("checkout-card");
+        const floatBar = document.getElementById("floating-cart-bar");
+        const entries = Object.entries(state.cart);
+        if (entries.length === 0) {
+          card.classList.add("hidden");
+          floatBar.classList.remove("visible");
+          return;
+        }
+        card.classList.remove("hidden");
+        floatBar.classList.add("visible");
+
+        let total = 0,
+          bonus = 0,
+          totalQty = 0,
+          parts = [];
+        for (const [idStr, qty] of entries) {
+          const item = state.menu.find((m) => m.id === Number(idStr));
+          if (!item) continue;
+          total += item.price_php * qty;
+          bonus += item.bonus_minutes * qty;
+          totalQty += qty;
+          parts.push(
+            `${qty}× ${item.name} (₱${(item.price_php * qty).toFixed(0)})`,
+          );
+        }
+        document.getElementById("cart-summary").textContent =
+          parts.join("  •  ");
+        document.getElementById("cart-total").textContent =
+          `₱${total.toFixed(2)}`;
+        document.getElementById("gcash-amount").textContent =
+          `₱${total.toFixed(2)}`;
+        document.getElementById("cart-bonus-badge").textContent =
+          `${formatHours(bonus)} Wi-Fi`;
+
+        document.getElementById("float-cart-count").textContent =
+          `${totalQty} item${totalQty > 1 ? "s" : ""} selected`;
+        document.getElementById("float-cart-total").textContent =
+          `₱${total.toFixed(2)}`;
+        document.getElementById("float-cart-bonus").textContent =
+          `${formatHours(bonus)} Wi-Fi`;
       }
-      showToast('Copied GCash number: ' + num);
-    }
 
-    async function submitOrder() {
-      const fb = document.getElementById('checkout-feedback');
-      fb.classList.add('hidden');
-      const table_number = document.getElementById('table-number').value.trim();
-      const gcash_ref_no = document.getElementById('gcash-ref').value.trim();
-      const items = Object.entries(state.cart).map(([id, qty]) => ({ id: Number(id), qty }));
+      function selectPayment(method) {
+        state.paymentMethod = method;
+        const cashBtn = document.getElementById("pay-cash-btn");
+        const gcashBtn = document.getElementById("pay-gcash-btn");
+        const gcashPanel = document.getElementById("gcash-panel");
+        if (method === "Cash") {
+          cashBtn.className = "btn btn-dark btn-sm";
+          gcashBtn.className = "btn btn-outline btn-sm";
+          gcashPanel.classList.add("hidden");
+        } else {
+          cashBtn.className = "btn btn-outline btn-sm";
+          gcashBtn.className = "btn btn-gcash btn-sm";
+          gcashPanel.classList.remove("hidden");
+        }
+      }
 
-      const btn = document.getElementById('submit-order-btn');
-      btn.disabled = true;
-      try {
-        const res = await fetch('/api/session/order', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            table_number,
-            payment_method: state.paymentMethod,
-            gcash_ref_no,
-            items
-          })
+      function copyGcashNumber() {
+        const num = state.cafe.gcash_number || "";
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(num);
+        } else {
+          const tmp = document.createElement("input");
+          tmp.value = num;
+          document.body.appendChild(tmp);
+          tmp.select();
+          document.execCommand("copy");
+          document.body.removeChild(tmp);
+        }
+        showToast("Copied GCash number: " + num);
+      }
+
+      async function submitOrder() {
+        const fb = document.getElementById("checkout-feedback");
+        fb.classList.add("hidden");
+        const table_number = document
+          .getElementById("table-number")
+          .value.trim();
+        const gcash_ref_no = document.getElementById("gcash-ref").value.trim();
+        const items = Object.entries(state.cart).map(([id, qty]) => ({
+          id: Number(id),
+          qty,
+        }));
+
+        const btn = document.getElementById("submit-order-btn");
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/session/order", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              table_number,
+              payment_method: state.paymentMethod,
+              gcash_ref_no,
+              items,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            fb.className = "banner banner-red mt-3";
+            fb.textContent = data.error || "Failed to submit order.";
+            fb.classList.remove("hidden");
+          } else {
+            state.cart = {};
+            document.getElementById("gcash-ref").value = "";
+            renderMenu();
+            showToast("Order sent to barista!");
+            await syncStatus();
+            document
+              .getElementById("orders-card")
+              .scrollIntoView({ behavior: "smooth", block: "center" });
+          }
+        } catch (err) {
+          fb.className = "banner banner-red mt-3";
+          fb.textContent =
+            "Connection error. Make sure you are on BrewMeter Wi-Fi.";
+          fb.classList.remove("hidden");
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      function openTopupModal() {
+        document.getElementById("topup-modal").classList.add("open");
+        document.getElementById("topup-feedback").classList.add("hidden");
+        const inp = document.getElementById("topup-code-input");
+        inp.value = "";
+        setTimeout(() => inp.focus(), 60);
+      }
+      function closeTopupModal() {
+        document.getElementById("topup-modal").classList.remove("open");
+      }
+
+      async function submitTopup() {
+        const code = document.getElementById("topup-code-input").value.trim();
+        const fb = document.getElementById("topup-feedback");
+        const res = await fetch("/api/session/topup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code }),
         });
         const data = await res.json();
         if (!res.ok || !data.ok) {
-          fb.className = 'banner banner-red mt-3';
-          fb.textContent = data.error || 'Failed to submit order.';
-          fb.classList.remove('hidden');
+          fb.className = "banner banner-red mt-2";
+          fb.textContent = data.error || "Invalid top-up code.";
+          fb.classList.remove("hidden");
         } else {
-          state.cart = {};
-          document.getElementById('gcash-ref').value = '';
-          renderMenu();
-          showToast('Order sent to barista!');
+          fb.className = "banner banner-green mt-2";
+          fb.textContent = data.message;
+          fb.classList.remove("hidden");
+          showToast(data.message);
           await syncStatus();
-          document.getElementById('orders-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+          setTimeout(closeTopupModal, 1100);
         }
-      } catch (err) {
-        fb.className = 'banner banner-red mt-3';
-        fb.textContent = 'Connection error. Make sure you are on BrewMeter Wi-Fi.';
-        fb.classList.remove('hidden');
-      } finally {
-        btn.disabled = false;
       }
-    }
 
-    function openTopupModal() {
-      document.getElementById('topup-modal').classList.add('open');
-      document.getElementById('topup-feedback').classList.add('hidden');
-      const inp = document.getElementById('topup-code-input');
-      inp.value = '';
-      setTimeout(() => inp.focus(), 60);
-    }
-    function closeTopupModal() {
-      document.getElementById('topup-modal').classList.remove('open');
-    }
+      async function syncStatus() {
+        try {
+          const res = await fetch("/api/session/status");
+          if (res.status === 404) {
+            window.location.href = "/portal";
+            return;
+          }
+          const data = await res.json();
+          if (!data.ok) return;
 
-    async function submitTopup() {
-      const code = document.getElementById('topup-code-input').value.trim();
-      const fb = document.getElementById('topup-feedback');
-      const res = await fetch('/api/session/topup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ code })
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) {
-        fb.className = 'banner banner-red mt-2';
-        fb.textContent = data.error || 'Invalid top-up code.';
-        fb.classList.remove('hidden');
-      } else {
-        fb.className = 'banner banner-green mt-2';
-        fb.textContent = data.message;
-        fb.classList.remove('hidden');
-        showToast(data.message);
-        await syncStatus();
-        setTimeout(closeTopupModal, 1100);
-      }
-    }
+          state.remainingSeconds = data.voucher.remaining_seconds;
+          state.status = data.voucher.status;
+          state.cafe = data.cafe;
 
-    async function syncStatus() {
-      try {
-        const res = await fetch('/api/session/status');
-        if (res.status === 404) {
-          window.location.href = '/portal';
-          return;
-        }
-        const data = await res.json();
-        if (!data.ok) return;
-
-        state.remainingSeconds = data.voucher.remaining_seconds;
-        state.status = data.voucher.status;
-        state.cafe = data.cafe;
-
-        document.getElementById('hdr-code').textContent = data.voucher.code;
-        document.getElementById('tier-label').textContent = data.voucher.tier_name;
-        document.getElementById('device-slot-text').textContent = `${data.devices.length} / ${data.voucher.max_devices}`;
-        document.getElementById('device-chips').innerHTML = data.devices.map(d =>
-          `<span class="badge" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.18); color:#FAF6F0;">
+          document.getElementById("hdr-code").textContent = data.voucher.code;
+          document.getElementById("tier-label").textContent =
+            data.voucher.tier_name;
+          document.getElementById("device-slot-text").textContent =
+            `${data.devices.length} / ${data.voucher.max_devices}`;
+          document.getElementById("device-chips").innerHTML = data.devices
+            .map(
+              (d) =>
+                `<span class="badge" style="background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.18); color:#FAF6F0;">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
             ${escapeHtml(d.device_label)} • <span class="mono">${escapeHtml(d.ip_address)}</span>
-          </span>`
-        ).join('');
+          </span>`,
+            )
+            .join("");
 
-        // Cafe GCash info
-        document.getElementById('gcash-acc-name').textContent = data.cafe.gcash_account_name;
-        document.getElementById('gcash-num').textContent = data.cafe.gcash_number;
-        document.getElementById('gcash-qr-img').src = data.cafe.gcash_qr_path;
-        document.getElementById('download-qr-btn').href = data.cafe.gcash_qr_path;
+          // Cafe GCash info
+          document.getElementById("gcash-acc-name").textContent =
+            data.cafe.gcash_account_name;
+          document.getElementById("gcash-num").textContent =
+            data.cafe.gcash_number;
+          document.getElementById("gcash-qr-img").src = data.cafe.gcash_qr_path;
+          document.getElementById("download-qr-btn").href =
+            data.cafe.gcash_qr_path;
 
-        // Menu (re-render only when catalog actually changes)
-        const sig = JSON.stringify(data.menu);
-        if (sig !== state.menuSignature) {
-          state.menu = data.menu;
-          state.menuSignature = sig;
-          renderMenu();
-        }
+          // Menu (re-render only when catalog actually changes)
+          const sig = JSON.stringify(data.menu);
+          if (sig !== state.menuSignature) {
+            state.menu = data.menu;
+            state.menuSignature = sig;
+            renderMenu();
+          }
 
-        // Orders
-        const ordersCard = document.getElementById('orders-card');
-        if (data.orders.length > 0) {
-          ordersCard.classList.remove('hidden');
-          document.getElementById('orders-list').innerHTML = data.orders.map(o => {
-            const cls = o.status === 'approved' ? 'badge-green' : (o.status === 'pending' ? 'badge-amber' : 'badge-red');
-            return `
+          // Orders
+          const ordersCard = document.getElementById("orders-card");
+          if (data.orders.length > 0) {
+            ordersCard.classList.remove("hidden");
+            document.getElementById("orders-list").innerHTML = data.orders
+              .map((o) => {
+                const cls =
+                  o.status === "approved"
+                    ? "badge-green"
+                    : o.status === "pending"
+                      ? "badge-amber"
+                      : "badge-red";
+                return `
               <div class="flex-between" style="padding:12px 0; border-bottom:1px solid var(--border);">
                 <div>
                   <strong>Table ${escapeHtml(o.table_number)}</strong> — ${escapeHtml(o.items_summary)}
-                  <div class="xs muted mt-1">₱${Number(o.total_php).toFixed(2)} • ${escapeHtml(o.payment_method)} ${o.gcash_ref_no ? `(Ref: <span class="mono">${escapeHtml(o.gcash_ref_no)}</span>)` : ''} • <strong style="color:var(--green);">${formatHours(o.bonus_minutes)}</strong></div>
+                  <div class="xs muted mt-1">₱${Number(o.total_php).toFixed(2)} • ${escapeHtml(o.payment_method)} ${o.gcash_ref_no ? `(Ref: <span class="mono">${escapeHtml(o.gcash_ref_no)}</span>)` : ""} • <strong style="color:var(--green);">${formatHours(o.bonus_minutes)}</strong></div>
                 </div>
                 <span class="badge ${cls}">${o.status.toUpperCase()}</span>
               </div>
             `;
-          }).join('');
-        } else {
-          ordersCard.classList.add('hidden');
+              })
+              .join("");
+          } else {
+            ordersCard.classList.add("hidden");
+          }
+
+          updateTimerUI();
+        } catch (e) {
+          console.error(e);
         }
-
-        updateTimerUI();
-      } catch (e) {
-        console.error(e);
       }
-    }
 
-    setInterval(() => {
-      if (state.remainingSeconds > 0 && state.status === 'active') {
-        state.remainingSeconds -= 1;
-        updateTimerUI();
-      }
-    }, 1000);
+      setInterval(() => {
+        if (state.remainingSeconds > 0 && state.status === "active") {
+          state.remainingSeconds -= 1;
+          updateTimerUI();
+        }
+      }, 1000);
 
-    syncStatus();
-    setInterval(syncStatus, 3000);
-  </script>
-</body>
+      syncStatus();
+      setInterval(syncStatus, 3000);
+    </script>
+  </body>
 </html>

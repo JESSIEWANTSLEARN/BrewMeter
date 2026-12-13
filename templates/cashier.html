@@ -47,17 +47,42 @@
     </header>
 
     {% if not authenticated %}
-    <main class="container-sm">
-      <div class="card">
-        <div class="eyebrow">Counter Register Companion</div>
-        <h1 class="serif-heading" style="font-size: 1.5rem; margin-bottom: 8px">
-          Staff PIN Login
+    <main class="container-sm animate-in">
+      <div class="portal-hero-banner" style="padding: 22px 24px">
+        <div class="eyebrow" style="color: #eab07f">
+          Counter Register Companion
+        </div>
+        <h1 class="serif-heading" style="color: #fffdf9; font-size: 1.55rem">
+          Barista POS &amp; Wi-Fi Terminal
         </h1>
+        <p class="small mt-1" style="color: #d8cec6">
+          Ring up counter drinks, auto-issue 2-device Wi-Fi QR passes, and
+          approve in-seat table reorders.
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title">
+          <span class="card-title-left">
+            <span class="icon-chip">
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+              >
+                <rect x="3" y="11" width="18" height="11" rx="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+            </span>
+            <span>Staff PIN Login</span>
+          </span>
+          <span class="badge badge-dark mono">{{ client_ip }}</span>
+        </div>
         <p class="muted small mb-3">
-          Signing in automatically whitelists this counter device (<span
-            class="mono"
-            >{{ client_ip }}</span
-          >) so baristas never time out. Default PIN:
+          Signing in automatically whitelists this counter device so baristas
+          never time out. Default PIN:
           <strong class="mono">1234</strong>
         </p>
         <div id="login-err" class="banner banner-red hidden"></div>
@@ -65,9 +90,10 @@
         <input
           type="password"
           id="pin-input"
+          class="portal-code-input"
           placeholder="••••"
+          autofocus
           onkeydown="if (event.key === 'Enter') loginCashier();"
-          style="text-align: center; font-size: 1.25rem; letter-spacing: 0.2em"
         />
         <button
           class="btn btn-primary btn-block mt-3"
@@ -79,175 +105,633 @@
       </div>
     </main>
     {% else %}
-    <main class="container">
-      <div class="grid-2">
-        <!-- Left: 1-Tap Pass Generator -->
-        <section class="card">
+    <main class="container-xl animate-in">
+      <!-- Live Pending Reorder Banner (Visible across tabs when queue > 0) -->
+      <div
+        id="queue-alert-bar"
+        class="banner banner-amber hidden"
+        style="
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+        "
+      >
+        <div class="flex-gap">
+          <span class="pulse-dot amber"></span>
+          <strong id="queue-alert-text"
+            >1 guest table reorder waiting for approval</strong
+          >
+        </div>
+        <button
+          type="button"
+          class="btn btn-sm btn-dark"
+          onclick="switchTab('queue')"
+        >
+          Open Table Queue →
+        </button>
+      </div>
+
+      <!-- Workspace Mode Switcher -->
+      <div class="flex-between mb-3">
+        <div class="segmented" role="tablist">
+          <button
+            type="button"
+            id="tab-btn-pos"
+            class="segmented-btn active"
+            onclick="switchTab('pos')"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+            >
+              <rect x="2" y="3" width="20" height="14" rx="2" />
+              <line x1="8" y1="21" x2="16" y2="21" />
+              <line x1="12" y1="17" x2="12" y2="21" />
+            </svg>
+            Counter POS
+          </button>
+          <button
+            type="button"
+            id="tab-btn-queue"
+            class="segmented-btn"
+            onclick="switchTab('queue')"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+            >
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+              <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            </svg>
+            Table Queue
+            <span
+              id="pending-tab-pill"
+              class="badge badge-amber"
+              style="padding: 2px 8px; font-size: 0.7rem"
+              >0</span
+            >
+          </button>
+          <button
+            type="button"
+            id="tab-btn-passes"
+            class="segmented-btn"
+            onclick="switchTab('passes')"
+          >
+            <svg
+              width="15"
+              height="15"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+            >
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="14" y="14" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+            </svg>
+            Quick Pass &amp; History
+          </button>
+        </div>
+
+        <div class="flex-gap">
+          <button
+            type="button"
+            id="sound-toggle-btn"
+            class="btn btn-sm btn-outline"
+            onclick="toggleSound()"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            </svg>
+            Chime: ON
+          </button>
+        </div>
+      </div>
+
+      <!-- ================================================================
+           TAB 1: VISUAL COUNTER POS
+           ================================================================ -->
+      <section id="tab-pos" class="pos-shell">
+        <!-- Left: Visual Menu Picker -->
+        <div class="card" style="margin-bottom: 0">
           <div class="card-title">
             <span class="card-title-left">
               <span class="icon-chip">
                 <svg
-                  width="15"
-                  height="15"
+                  width="16"
+                  height="16"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
-                  stroke-width="2.2"
+                  stroke-width="2.1"
                 >
-                  <rect x="3" y="3" width="7" height="7" />
-                  <rect x="14" y="3" width="7" height="7" />
-                  <rect x="14" y="14" width="7" height="7" />
-                  <rect x="3" y="14" width="7" height="7" />
+                  <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+                  <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
                 </svg>
               </span>
-              <span>Issue Walk-Up Wi-Fi Pass</span>
+              <span>Counter Menu Catalog</span>
             </span>
-            <span class="badge badge-dark">2 Devices / Code</span>
-          </div>
-
-          <div class="grid-3">
-            <button class="tier-btn-card primary" onclick="generatePass('3hr')">
-              <span
-                style="
-                  font-family: var(--font-serif);
-                  font-size: 1.2rem;
-                  font-weight: 800;
-                "
-                >3.0 Hours</span
-              >
-              <span class="small" style="opacity: 0.92"
-                >Drink / Meal (₱120+)</span
-              >
-            </button>
-            <button class="tier-btn-card dark" onclick="generatePass('1.5hr')">
-              <span
-                style="
-                  font-family: var(--font-serif);
-                  font-size: 1.2rem;
-                  font-weight: 800;
-                "
-                >1.5 Hours</span
-              >
-              <span class="small" style="opacity: 0.88">Snack (₱70–₱119)</span>
-            </button>
-            <button class="tier-btn-card demo" onclick="generatePass('demo')">
-              <span
-                style="
-                  font-family: var(--font-serif);
-                  font-size: 1.2rem;
-                  font-weight: 800;
-                "
-                >Demo: 1 Min</span
-              >
-              <span class="small" style="font-weight: 600"
-                >Live Panel Test</span
-              >
-            </button>
-          </div>
-
-          <div id="qr-stage" class="qr-stage mt-3">
-            <div style="padding: 18px 0">
-              <p
-                class="serif-heading"
-                style="font-size: 1.05rem; color: var(--espresso-soft)"
-              >
-                Ready to Issue Counter Pass
-              </p>
-              <p class="muted small mt-1">
-                Tap a spend tier above to generate a scannable receipt QR &amp;
-                6-character code.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <!-- Right: Live Pending Table Extension Orders -->
-        <section class="card">
-          <div class="card-title">
-            <span class="card-title-left">
-              <span class="icon-chip">
-                <svg
-                  width="15"
-                  height="15"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                >
-                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                  <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-                </svg>
-              </span>
-              <span>In-Seat Table Extension Queue</span>
-            </span>
-            <span id="pending-count-badge" class="badge badge-amber"
-              >0 Pending</span
+            <span class="badge badge-dark small" id="pos-catalog-count"
+              >Loading...</span
             >
           </div>
-          <div id="pending-orders-list">
-            <p class="muted small">
-              No pending extension orders yet. An audio chime will alert you
-              whenever a guest reorders from their table.
-            </p>
-          </div>
-        </section>
-      </div>
 
-      <!-- Bottom: Recent Vouchers & Processed Orders -->
-      <div class="grid-2">
-        <section class="card">
-          <div class="card-title"><span>Recent Issued Passes</span></div>
+          <div class="menu-toolbar">
+            <div id="pos-cat-tabs" class="cat-tabs"></div>
+            <div class="search-wrap" style="min-width: 190px; flex: 0 1 240px">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.3"
+              >
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input
+                type="search"
+                id="pos-search"
+                placeholder="Search items..."
+                oninput="
+                  posState.search = this.value.trim().toLowerCase();
+                  renderPosMenu();
+                "
+              />
+            </div>
+          </div>
+
+          <div id="pos-menu-grid" class="pos-menu-grid"></div>
+        </div>
+
+        <!-- Right: Sticky Live POS Ticket -->
+        <aside class="pos-cart-panel">
+          <div class="flex-between mb-2">
+            <div>
+              <div class="eyebrow" style="margin-bottom: 2px">
+                New Counter Sale
+              </div>
+              <h2 class="serif-heading" style="font-size: 1.2rem">
+                Order Ticket
+              </h2>
+            </div>
+            <button
+              type="button"
+              class="btn btn-xs btn-outline"
+              onclick="clearPosCart()"
+            >
+              Clear
+            </button>
+          </div>
+
+          <!-- Dine In / Take Out + Table -->
+          <div class="grid-2 mt-2" style="gap: 10px">
+            <div>
+              <label>Order Type</label>
+              <div class="flex-gap" style="gap: 6px">
+                <button
+                  type="button"
+                  id="type-dinein"
+                  class="btn btn-xs btn-dark"
+                  style="flex: 1; padding: 8px"
+                  onclick="setOrderType('Dine In')"
+                >
+                  Dine In
+                </button>
+                <button
+                  type="button"
+                  id="type-takeout"
+                  class="btn btn-xs btn-outline"
+                  style="flex: 1; padding: 8px"
+                  onclick="setOrderType('Take Out')"
+                >
+                  Take Out
+                </button>
+              </div>
+            </div>
+            <div>
+              <label for="pos-table">Table / Guest</label>
+              <input
+                type="text"
+                id="pos-table"
+                value="Counter"
+                placeholder="e.g. Table 3"
+                style="padding: 7px 11px; font-size: 0.86rem"
+              />
+            </div>
+          </div>
+
+          <!-- Cart Items -->
+          <div id="pos-cart-items" class="pos-cart-items">
+            <div class="empty-state" style="padding: 24px 10px">
+              <div class="small muted">
+                Tap items on the left to build a counter order.
+              </div>
+            </div>
+          </div>
+
+          <!-- Automatic Spend-to-Time Wi-Fi Tier Meter -->
+          <div class="spend-meter">
+            <div class="flex-between xs">
+              <span style="font-weight: 700; color: var(--espresso-soft)"
+                >Auto Wi-Fi Pass Tier</span
+              >
+              <span
+                id="pos-tier-badge"
+                class="badge badge-dark"
+                style="font-size: 0.7rem"
+                >Add ₱70 for 1.5 Hrs</span
+              >
+            </div>
+            <div class="spend-meter-track">
+              <div
+                id="pos-spend-fill"
+                class="spend-meter-fill"
+                style="width: 0%"
+              ></div>
+            </div>
+            <div class="flex-between xs muted">
+              <span>₱0</span>
+              <span>₱70 (1.5h)</span>
+              <span>₱120+ (3.0h)</span>
+            </div>
+          </div>
+
+          <!-- Discount & Pass Override -->
+          <div class="grid-2 mt-2" style="gap: 10px">
+            <div>
+              <label for="pos-discount">Discount (₱)</label>
+              <input
+                type="number"
+                id="pos-discount"
+                min="0"
+                step="5"
+                value="0"
+                oninput="renderPosCart()"
+                style="padding: 8px 10px; font-size: 0.88rem"
+              />
+            </div>
+            <div>
+              <label for="pos-pass-override">Wi-Fi Pass Rule</label>
+              <select
+                id="pos-pass-override"
+                onchange="renderPosCart()"
+                style="padding: 8px 10px; font-size: 0.84rem"
+              >
+                <option value="auto">Auto (Spend Tier)</option>
+                <option value="3hr">Force 3.0 Hours</option>
+                <option value="1.5hr">Force 1.5 Hours</option>
+                <option value="demo">Demo 1 Min</option>
+                <option value="none">No Wi-Fi Pass</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Payment Method -->
+          <div class="mt-3">
+            <label>Payment Method</label>
+            <div class="flex-gap">
+              <button
+                type="button"
+                id="pos-pay-cash"
+                class="btn btn-sm btn-dark"
+                style="flex: 1"
+                onclick="setPosPayment('Cash')"
+              >
+                Cash
+              </button>
+              <button
+                type="button"
+                id="pos-pay-gcash"
+                class="btn btn-sm btn-outline"
+                style="flex: 1"
+                onclick="setPosPayment('GCash')"
+              >
+                GCash
+              </button>
+            </div>
+          </div>
+
+          <!-- Totals & Checkout CTA -->
+          <div
+            style="
+              margin-top: 16px;
+              padding-top: 14px;
+              border-top: 1px solid var(--border);
+            "
+          >
+            <div class="flex-between small muted">
+              <span>Subtotal</span>
+              <span id="pos-subtotal" class="mono">₱0.00</span>
+            </div>
+            <div class="flex-between mt-1">
+              <strong style="font-size: 1rem">Total Due</strong>
+              <span
+                id="pos-total"
+                class="serif-heading"
+                style="font-size: 1.65rem; color: var(--espresso)"
+                >₱0.00</span
+              >
+            </div>
+            <button
+              type="button"
+              id="pos-checkout-btn"
+              class="btn btn-primary btn-block mt-3"
+              style="padding: 13px; font-size: 0.96rem"
+              onclick="submitPosCheckout()"
+              disabled
+            >
+              Complete Sale &amp; Issue QR Pass
+            </button>
+          </div>
+        </aside>
+      </section>
+
+      <!-- ================================================================
+           TAB 2: IN-SEAT TABLE EXTENSION QUEUE
+           ================================================================ -->
+      <section id="tab-queue" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span class="card-title-left">
+                <span class="icon-chip amber">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                  >
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                  </svg>
+                </span>
+                <span>Pending In-Seat Table Reorders</span>
+              </span>
+              <span id="pending-count-badge" class="badge badge-amber"
+                >0 Pending</span
+              >
+            </div>
+            <div id="pending-orders-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span class="card-title-left">
+                <span class="icon-chip green">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                  >
+                    <polyline points="20 6 9 17 4 12" />
+                  </svg>
+                </span>
+                <span>Recently Processed Extensions</span>
+              </span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Table</th>
+                    <th>Order Summary</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-orders-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           TAB 3: QUICK 1-TAP PASSES & HISTORY
+           ================================================================ -->
+      <section id="tab-passes" class="hidden">
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-title">
+              <span class="card-title-left">
+                <span class="icon-chip">
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                  >
+                    <rect x="3" y="3" width="7" height="7" />
+                    <rect x="14" y="3" width="7" height="7" />
+                    <rect x="14" y="14" width="7" height="7" />
+                    <rect x="3" y="14" width="7" height="7" />
+                  </svg>
+                </span>
+                <span>1-Tap Walk-Up Wi-Fi Pass</span>
+              </span>
+              <span class="badge badge-dark">2 Devices / Code</span>
+            </div>
+            <div class="grid-3">
+              <button
+                class="tier-btn-card primary"
+                onclick="generatePass('3hr')"
+              >
+                <span
+                  style="
+                    font-family: var(--font-serif);
+                    font-size: 1.2rem;
+                    font-weight: 800;
+                  "
+                  >3.0 Hours</span
+                >
+                <span class="xs" style="opacity: 0.92"
+                  >Drink / Meal (₱120+)</span
+                >
+              </button>
+              <button
+                class="tier-btn-card dark"
+                onclick="generatePass('1.5hr')"
+              >
+                <span
+                  style="
+                    font-family: var(--font-serif);
+                    font-size: 1.2rem;
+                    font-weight: 800;
+                  "
+                  >1.5 Hours</span
+                >
+                <span class="xs" style="opacity: 0.88">Snack (₱70–₱119)</span>
+              </button>
+              <button class="tier-btn-card demo" onclick="generatePass('demo')">
+                <span
+                  style="
+                    font-family: var(--font-serif);
+                    font-size: 1.2rem;
+                    font-weight: 800;
+                  "
+                  >Demo: 1 Min</span
+                >
+                <span class="xs" style="font-weight: 600">Live Panel Test</span>
+              </button>
+            </div>
+            <div id="qr-stage" class="qr-stage mt-3">
+              <div style="padding: 18px 0">
+                <p
+                  class="serif-heading"
+                  style="font-size: 1.05rem; color: var(--espresso-soft)"
+                >
+                  Ready to Issue Standalone Pass
+                </p>
+                <p class="muted small mt-1">
+                  Tap a spend tier above to generate an instant receipt QR &amp;
+                  6-character code.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>Recent Issued Wi-Fi Passes</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Code</th>
+                    <th>Tier</th>
+                    <th>Devices</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-vouchers-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Recent Counter POS Sales</span></div>
           <div class="table-wrap">
             <table>
               <thead>
                 <tr>
-                  <th>Code</th>
-                  <th>Tier</th>
-                  <th>Devices</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="recent-vouchers-body"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <section class="card">
-          <div class="card-title">
-            <span>Recent Approved / Rejected Reorders</span>
-          </div>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Table</th>
-                  <th>Order Summary</th>
+                  <th>Order</th>
+                  <th>Items</th>
+                  <th>Total</th>
                   <th>Payment</th>
-                  <th>Status</th>
+                  <th>Issued Pass</th>
                 </tr>
               </thead>
-              <tbody id="recent-orders-body"></tbody>
+              <tbody id="recent-counter-body"></tbody>
             </table>
           </div>
-        </section>
-      </div>
+        </div>
+      </section>
     </main>
+
+    <!-- Thermal Receipt + Scannable QR Modal (After POS Sale) -->
+    <div
+      id="receipt-modal"
+      class="modal-backdrop"
+      onclick="if (event.target === this) closeReceiptModal();"
+    >
+      <div
+        class="modal-box"
+        style="background: var(--surface-alt); padding: 20px"
+      >
+        <div id="receipt-modal-content"></div>
+      </div>
+    </div>
     {% endif %}
 
     <div id="toast" class="toast"></div>
 
     <script>
+      const posState = {
+        menu: [],
+        menuSig: "",
+        category: "All",
+        search: "",
+        cart: {},
+        orderType: "Dine In",
+        paymentMethod: "Cash",
+        soundEnabled: true,
+        activeTab: "pos",
+      };
+
       function showToast(msg) {
         const el = document.getElementById("toast");
         el.textContent = msg;
         el.classList.add("show");
         clearTimeout(el._t);
-        el._t = setTimeout(() => el.classList.remove("show"), 2200);
+        el._t = setTimeout(() => el.classList.remove("show"), 2300);
+      }
+
+      function escapeHtml(str) {
+        return String(str || "").replace(
+          /[&<>"']/g,
+          (m) =>
+            ({
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            })[m],
+        );
       }
 
       function copyCode(code) {
         if (navigator.clipboard) navigator.clipboard.writeText(code);
         showToast("Copied pass code: " + code);
+      }
+
+      function switchTab(tab) {
+        posState.activeTab = tab;
+        ["pos", "queue", "passes"].forEach((t) => {
+          const panel = document.getElementById("tab-" + t);
+          const btn = document.getElementById("tab-btn-" + t);
+          if (panel) panel.classList.toggle("hidden", t !== tab);
+          if (btn) btn.classList.toggle("active", t === tab);
+        });
+      }
+
+      function toggleSound() {
+        posState.soundEnabled = !posState.soundEnabled;
+        const btn = document.getElementById("sound-toggle-btn");
+        if (btn) {
+          btn.innerHTML = posState.soundEnabled
+            ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg> Chime: ON`
+            : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg> Chime: OFF`;
+        }
       }
 
       async function loginCashier() {
@@ -272,8 +756,9 @@
         window.location.reload();
       }
 
-      // Offline Web Audio API Chime (zero external MP3 needed)
+      // Offline Web Audio API Chime
       function playChime() {
+        if (!posState.soundEnabled) return;
         try {
           const ctx = new (window.AudioContext || window.webkitAudioContext)();
           const now = ctx.currentTime;
@@ -295,6 +780,248 @@
         } catch (e) {}
       }
 
+      // ---------------- POS Cart & Catalog ----------------
+      function setOrderType(type) {
+        posState.orderType = type;
+        document.getElementById("type-dinein").className =
+          type === "Dine In" ? "btn btn-xs btn-dark" : "btn btn-xs btn-outline";
+        document.getElementById("type-takeout").className =
+          type === "Take Out"
+            ? "btn btn-xs btn-dark"
+            : "btn btn-xs btn-outline";
+      }
+
+      function setPosPayment(method) {
+        posState.paymentMethod = method;
+        document.getElementById("pos-pay-cash").className =
+          method === "Cash" ? "btn btn-sm btn-dark" : "btn btn-sm btn-outline";
+        document.getElementById("pos-pay-gcash").className =
+          method === "GCash"
+            ? "btn btn-sm btn-gcash"
+            : "btn btn-sm btn-outline";
+      }
+
+      function addPosItem(id, delta) {
+        const next = (posState.cart[id] || 0) + delta;
+        if (next <= 0) delete posState.cart[id];
+        else posState.cart[id] = next;
+        renderPosMenu();
+        renderPosCart();
+      }
+
+      function clearPosCart() {
+        posState.cart = {};
+        document.getElementById("pos-discount").value = 0;
+        renderPosMenu();
+        renderPosCart();
+      }
+
+      function renderPosMenu() {
+        const tabsEl = document.getElementById("pos-cat-tabs");
+        const gridEl = document.getElementById("pos-menu-grid");
+        if (!tabsEl || !gridEl) return;
+
+        const cats = ["All", ...new Set(posState.menu.map((i) => i.category))];
+        tabsEl.innerHTML = cats
+          .map(
+            (c) => `
+            <button type="button" class="cat-tab ${posState.category === c ? "active" : ""}" onclick="posState.category='${escapeHtml(c)}'; renderPosMenu();">
+              ${escapeHtml(c)}
+            </button>`,
+          )
+          .join("");
+
+        const filtered = posState.menu.filter((item) => {
+          const catOk =
+            posState.category === "All" || item.category === posState.category;
+          const qOk =
+            !posState.search ||
+            item.name.toLowerCase().includes(posState.search) ||
+            item.category.toLowerCase().includes(posState.search);
+          return catOk && qOk;
+        });
+
+        const countEl = document.getElementById("pos-catalog-count");
+        if (countEl) countEl.textContent = `${filtered.length} items`;
+
+        if (filtered.length === 0) {
+          gridEl.innerHTML = `<div class="empty-state" style="grid-column: 1 / -1">No matching items found.</div>`;
+          return;
+        }
+
+        gridEl.innerHTML = filtered
+          .map((item) => {
+            const qty = posState.cart[item.id] || 0;
+            const img = item.image_path || "/static/menu_art/iced_coffee.svg";
+            return `
+            <button type="button" class="pos-tile ${qty > 0 ? "in-cart" : ""}" onclick="addPosItem(${item.id}, 1)">
+              <div class="pos-tile-media">
+                <img src="${escapeHtml(img)}" alt="${escapeHtml(item.name)}" loading="lazy">
+                ${qty > 0 ? `<span class="menu-qty-pill">${qty}×</span>` : ""}
+              </div>
+              <div class="pos-tile-info">
+                <div class="menu-item-cat">${escapeHtml(item.category)}</div>
+                <div style="font-weight: 700; font-size: 0.88rem; color: var(--espresso); line-height: 1.25; margin-top: 2px">${escapeHtml(item.name)}</div>
+                <div style="font-weight: 800; color: var(--accent); font-size: 0.96rem; margin-top: 5px">₱${Number(item.price_php).toFixed(0)}</div>
+              </div>
+            </button>
+          `;
+          })
+          .join("");
+      }
+
+      function renderPosCart() {
+        const listEl = document.getElementById("pos-cart-items");
+        const subEl = document.getElementById("pos-subtotal");
+        const totEl = document.getElementById("pos-total");
+        const btn = document.getElementById("pos-checkout-btn");
+        const tierBadge = document.getElementById("pos-tier-badge");
+        const spendFill = document.getElementById("pos-spend-fill");
+        if (!listEl) return;
+
+        const entries = Object.entries(posState.cart);
+        let subtotal = 0;
+
+        if (entries.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state" style="padding: 24px 10px">
+              <div class="small muted">Tap any menu card on the left to start an order.</div>
+            </div>`;
+        } else {
+          listEl.innerHTML = entries
+            .map(([idStr, qty]) => {
+              const item = posState.menu.find((m) => m.id === Number(idStr));
+              if (!item) return "";
+              const line = item.price_php * qty;
+              subtotal += line;
+              return `
+              <div class="pos-cart-row">
+                <div style="min-width: 0; flex: 1">
+                  <div style="font-weight: 700; font-size: 0.86rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${escapeHtml(item.name)}</div>
+                  <div class="xs muted">₱${Number(item.price_php).toFixed(0)} × ${qty} = <strong>₱${line.toFixed(0)}</strong></div>
+                </div>
+                <div class="flex-gap" style="gap: 5px; flex-shrink: 0">
+                  <button type="button" class="btn btn-xs btn-outline" onclick="addPosItem(${item.id}, -1)">−</button>
+                  <span class="mono small" style="min-width: 18px; text-align: center; font-weight: 800">${qty}</span>
+                  <button type="button" class="btn btn-xs btn-primary" onclick="addPosItem(${item.id}, 1)">+</button>
+                </div>
+              </div>`;
+            })
+            .join("");
+        }
+
+        const discount = Math.max(
+          0,
+          parseFloat(document.getElementById("pos-discount").value) || 0,
+        );
+        const total = Math.max(0, subtotal - discount);
+        subEl.textContent = `₱${subtotal.toFixed(2)}`;
+        totEl.textContent = `₱${total.toFixed(2)}`;
+        btn.disabled = entries.length === 0;
+
+        const override = document.getElementById("pos-pass-override").value;
+        const pct = Math.min(100, (total / 120) * 100);
+        spendFill.style.width = `${pct}%`;
+
+        if (override === "none") {
+          tierBadge.className = "badge badge-dark";
+          tierBadge.textContent = "No Wi-Fi Pass";
+        } else if (
+          override === "3hr" ||
+          (override === "auto" && total >= 120)
+        ) {
+          tierBadge.className = "badge badge-green";
+          tierBadge.textContent = "Unlocks 3.0 Hours";
+        } else if (
+          override === "1.5hr" ||
+          (override === "auto" && total >= 70)
+        ) {
+          tierBadge.className = "badge badge-accent";
+          tierBadge.textContent = "Unlocks 1.5 Hours";
+        } else if (override === "demo") {
+          tierBadge.className = "badge badge-amber";
+          tierBadge.textContent = "Demo: 1 Minute";
+        } else {
+          tierBadge.className = "badge badge-dark";
+          const need = Math.max(0, 70 - total);
+          tierBadge.textContent = `Add ₱${need.toFixed(0)} for 1.5 Hrs`;
+        }
+      }
+
+      async function submitPosCheckout() {
+        const items = Object.entries(posState.cart).map(([id, qty]) => ({
+          id: Number(id),
+          qty,
+        }));
+        if (!items.length) return;
+
+        const btn = document.getElementById("pos-checkout-btn");
+        btn.disabled = true;
+        try {
+          const res = await fetch("/api/cashier/pos-checkout", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              items,
+              order_type: posState.orderType,
+              table_number:
+                document.getElementById("pos-table").value.trim() || "Counter",
+              payment_method: posState.paymentMethod,
+              discount_php:
+                parseFloat(document.getElementById("pos-discount").value) || 0,
+              pass_override: document.getElementById("pos-pass-override").value,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            showToast(data.error || "Checkout failed");
+            return;
+          }
+          clearPosCart();
+          openReceiptModal(data.order, data.voucher);
+          showToast("Sale completed!");
+          pollDashboard();
+        } finally {
+          renderPosCart();
+        }
+      }
+
+      function openReceiptModal(order, voucher) {
+        const content = document.getElementById("receipt-modal-content");
+        content.innerHTML = `
+          <div class="receipt-ticket">
+            <div class="eyebrow" style="margin-bottom: 3px">{{ settings.cafe_name }}</div>
+            <div class="small muted">${escapeHtml(order.order_type)} • ${escapeHtml(order.table_number)} • ${escapeHtml(order.payment_method)}</div>
+            <div class="small mt-2" style="font-weight: 600; color: var(--espresso)">${escapeHtml(order.items_summary)}</div>
+            <div class="serif-heading mt-1" style="font-size: 1.45rem; color: var(--green)">₱${Number(order.total_php).toFixed(2)} PAID</div>
+            ${
+              voucher
+                ? `
+                <hr class="receipt-divider">
+                <div><span class="badge badge-accent">${escapeHtml(voucher.tier_name)}</span></div>
+                <div class="qr-svg-wrap">${voucher.qr_svg}</div>
+                <div class="xs muted" style="text-transform: uppercase; letter-spacing: 0.08em; font-weight: 700">Study Wi-Fi Pass Code</div>
+                <div class="voucher-code-big mono">${escapeHtml(voucher.code)}</div>
+                <div class="xs muted mt-1">Valid for 2 devices (Phone + Laptop)</div>
+                <div class="flex-gap mt-3 no-print" style="justify-content: center">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="copyCode('${escapeHtml(voucher.code)}')">Copy Code</button>
+                  <button type="button" class="btn btn-dark btn-sm" onclick="window.print()">Print Receipt</button>
+                </div>`
+                : `<hr class="receipt-divider"><div class="small muted">Order logged without Wi-Fi voucher.</div>`
+            }
+            <div class="mt-3 no-print">
+              <button type="button" class="btn btn-primary btn-block btn-sm" onclick="closeReceiptModal()">Done / Next Customer</button>
+            </div>
+          </div>
+        `;
+        document.getElementById("receipt-modal").classList.add("open");
+      }
+
+      function closeReceiptModal() {
+        document.getElementById("receipt-modal").classList.remove("open");
+      }
+
+      // ---------------- Standalone 1-Tap Pass ----------------
       async function generatePass(tier) {
         const res = await fetch("/api/cashier/generate", {
           method: "POST",
@@ -307,16 +1034,17 @@
         document.getElementById("qr-stage").innerHTML = `
         <div class="receipt-ticket">
           <div class="eyebrow" style="margin-bottom:4px;">{{ settings.cafe_name }}</div>
-          <div><span class="badge badge-accent">${data.tier_name}</span></div>
+          <div><span class="badge badge-accent">${escapeHtml(data.tier_name)}</span></div>
           <div class="qr-svg-wrap">${data.qr_svg}</div>
           <hr class="receipt-divider">
-          <div class="small muted" style="text-transform:uppercase; letter-spacing:0.08em; font-weight:700;">Receipt Pass Code</div>
-          <div class="voucher-code-big mono">${data.code}</div>
-          <div class="mt-2">
-            <button type="button" class="btn btn-outline btn-sm" onclick="copyCode('${data.code}')">Copy Code</button>
+          <div class="xs muted" style="text-transform:uppercase; letter-spacing:0.08em; font-weight:700;">Receipt Pass Code</div>
+          <div class="voucher-code-big mono">${escapeHtml(data.code)}</div>
+          <div class="flex-gap mt-2 no-print" style="justify-content:center;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="copyCode('${escapeHtml(data.code)}')">Copy Code</button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="window.print()">Print</button>
           </div>
-          <div class="small muted mt-2">Phone camera scans QR (Slot 1/2) • Laptop types code (Slot 2/2)</div>
-          <div class="small mono muted mt-2" style="font-size:0.73rem; word-break:break-all;">${data.claim_url}</div>
+          <div class="xs muted mt-2">Phone camera scans QR (Slot 1/2) • Laptop types code (Slot 2/2)</div>
+          <div class="xs mono muted mt-2" style="word-break:break-all;">${escapeHtml(data.claim_url)}</div>
         </div>
       `;
         pollDashboard();
@@ -353,11 +1081,21 @@
           if (!res.ok) return;
           const data = await res.json();
 
+          // Sync POS catalog if updated
+          const sig = JSON.stringify(data.menu_items || []);
+          if (sig !== posState.menuSig) {
+            posState.menu = data.menu_items || [];
+            posState.menuSig = sig;
+            renderPosMenu();
+            renderPosCart();
+          }
+
           const currentIds = new Set(data.pending_orders.map((o) => o.id));
           if (!firstLoad) {
             for (const id of currentIds) {
               if (!knownPendingIds.has(id)) {
                 playChime();
+                showToast("New table extension order received!");
                 break;
               }
             }
@@ -365,11 +1103,32 @@
           knownPendingIds = currentIds;
           firstLoad = false;
 
+          const pCount = data.pending_orders.length;
           document.getElementById("pending-count-badge").textContent =
-            `${data.pending_orders.length} Pending`;
+            `${pCount} Pending`;
+          const tabPill = document.getElementById("pending-tab-pill");
+          tabPill.textContent = pCount;
+          tabPill.className =
+            pCount > 0 ? "badge badge-amber" : "badge badge-dark";
 
-          if (data.pending_orders.length === 0) {
-            listEl.innerHTML = `<div style="padding:20px 12px; text-align:center;"><p class="muted small">No pending extension orders. Ready for table reorders!</p></div>`;
+          const alertBar = document.getElementById("queue-alert-bar");
+          if (pCount > 0 && posState.activeTab !== "queue") {
+            document.getElementById("queue-alert-text").textContent =
+              `${pCount} in-seat table reorder${pCount > 1 ? "s" : ""} waiting for approval`;
+            alertBar.classList.remove("hidden");
+          } else {
+            alertBar.classList.add("hidden");
+          }
+
+          if (pCount === 0) {
+            listEl.innerHTML = `
+              <div class="empty-state">
+                <div class="empty-state-icon">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                <div style="font-weight: 700; color: var(--espresso-soft)">All Caught Up!</div>
+                <div class="xs muted mt-1">An audio chime will alert you whenever a guest reorders from their table.</div>
+              </div>`;
           } else {
             listEl.innerHTML = data.pending_orders
               .map((o) => {
@@ -381,14 +1140,14 @@
                 return `
               <div class="order-ticket ${isGcash ? "gcash" : ""}">
                 <div class="flex-between">
-                  <strong style="font-size:1.06rem;">Table ${o.table_number} • ₱${Number(o.total_php).toFixed(2)}</strong>
-                  <span class="badge ${isGcash ? "badge-blue" : "badge-amber"}">${o.payment_method}</span>
+                  <strong style="font-size:1.06rem;">Table ${escapeHtml(o.table_number)} • ₱${Number(o.total_php).toFixed(2)}</strong>
+                  <span class="badge ${isGcash ? "badge-blue" : "badge-amber"}">${escapeHtml(o.payment_method)}</span>
                 </div>
-                <div class="mt-2" style="font-weight:600;">${o.items_summary}</div>
+                <div class="mt-2" style="font-weight:600;">${escapeHtml(o.items_summary)}</div>
                 <div class="small muted mt-2">
-                  Session <strong class="mono" style="color:var(--espresso);">${o.voucher_code}</strong> • Unlocks <strong style="color:var(--green);">${hrs}</strong>
+                  Session <strong class="mono" style="color:var(--espresso);">${escapeHtml(o.voucher_code)}</strong> • Unlocks <strong style="color:var(--green);">${hrs}</strong>
                 </div>
-                ${isGcash ? `<div class="mt-2" style="background:#FFF; padding:9px 12px; border-radius:9px; border:1px solid var(--gcash-border);"><strong>GCash Ref #:</strong> <span class="mono" style="font-size:1.06rem; font-weight:800; color:var(--gcash);">${o.gcash_ref_no}</span></div>` : ""}
+                ${isGcash ? `<div class="mt-2" style="background:#FFF; padding:9px 12px; border-radius:10px; border:1px solid var(--gcash-border);"><strong>GCash Ref #:</strong> <span class="mono" style="font-size:1.06rem; font-weight:800; color:var(--gcash);">${escapeHtml(o.gcash_ref_no)}</span></div>` : ""}
                 <div class="flex-gap mt-3">
                   <button class="btn btn-green btn-sm" style="flex:1; padding:10px;" onclick="approveOrder(${o.id})">Approve &amp; Extend ${hrs}</button>
                   <button class="btn btn-outline btn-sm" style="color:var(--red); border-color:var(--red-border); padding:10px 14px;" onclick="rejectOrder(${o.id})">Reject</button>
@@ -400,32 +1159,50 @@
           }
 
           document.getElementById("recent-vouchers-body").innerHTML =
-            data.recent_vouchers
-              .map(
-                (v) => `
-          <tr>
-            <td class="mono"><strong>${v.code}</strong></td>
-            <td class="small">${v.tier_name}</td>
-            <td>${v.device_count} / ${v.max_devices}</td>
-            <td><span class="badge ${v.status === "active" ? "badge-green" : v.status === "unused" ? "badge-dark" : "badge-red"}">${v.status.toUpperCase()}</span></td>
-          </tr>
-        `,
-              )
-              .join("");
+            (data.recent_vouchers || []).length === 0
+              ? `<tr><td colspan="4" class="muted">No passes issued yet.</td></tr>`
+              : data.recent_vouchers
+                  .map(
+                    (v) => `
+                <tr>
+                  <td class="mono"><strong>${escapeHtml(v.code)}</strong></td>
+                  <td class="small">${escapeHtml(v.tier_name)}</td>
+                  <td>${v.device_count} / ${v.max_devices}</td>
+                  <td><span class="badge ${v.status === "active" ? "badge-green" : v.status === "unused" ? "badge-dark" : "badge-red"}">${escapeHtml(v.status.toUpperCase())}</span></td>
+                </tr>`,
+                  )
+                  .join("");
 
           document.getElementById("recent-orders-body").innerHTML =
-            data.recent_orders
-              .map(
-                (o) => `
-          <tr>
-            <td><strong>${o.table_number}</strong></td>
-            <td class="small">${o.items_summary} (₱${Number(o.total_php).toFixed(0)})</td>
-            <td class="small">${o.payment_method}</td>
-            <td><span class="badge ${o.status === "approved" ? "badge-green" : "badge-red"}">${o.status.toUpperCase()}</span></td>
-          </tr>
-        `,
-              )
-              .join("");
+            (data.recent_orders || []).length === 0
+              ? `<tr><td colspan="4" class="muted">No processed table reorders yet.</td></tr>`
+              : data.recent_orders
+                  .map(
+                    (o) => `
+                <tr>
+                  <td><strong>${escapeHtml(o.table_number)}</strong></td>
+                  <td class="small">${escapeHtml(o.items_summary)} (₱${Number(o.total_php).toFixed(0)})</td>
+                  <td class="small">${escapeHtml(o.payment_method)}</td>
+                  <td><span class="badge ${o.status === "approved" ? "badge-green" : "badge-red"}">${escapeHtml(o.status.toUpperCase())}</span></td>
+                </tr>`,
+                  )
+                  .join("");
+
+          document.getElementById("recent-counter-body").innerHTML =
+            (data.recent_counter_orders || []).length === 0
+              ? `<tr><td colspan="5" class="muted">No counter POS sales logged yet.</td></tr>`
+              : data.recent_counter_orders
+                  .map(
+                    (c) => `
+                <tr>
+                  <td><strong>${escapeHtml(c.order_type)}</strong> <span class="xs muted">(${escapeHtml(c.table_number)})</span></td>
+                  <td class="small">${escapeHtml(c.items_summary)}</td>
+                  <td class="mono"><strong>₱${Number(c.total_php).toFixed(2)}</strong></td>
+                  <td class="small">${escapeHtml(c.payment_method)}</td>
+                  <td class="mono">${c.voucher_code ? `<span class="badge badge-accent">${escapeHtml(c.voucher_code)}</span>` : `<span class="xs muted">—</span>`}</td>
+                </tr>`,
+                  )
+                  .join("");
         } catch (e) {}
       }
 
