@@ -106,6 +106,11 @@ def init_db():
         );
     """)
 
+    # Migrate existing menu_items table if image_path column is missing
+    cols = {r["name"] for r in cur.execute("PRAGMA table_info(menu_items)").fetchall()}
+    if "image_path" not in cols:
+        cur.execute("ALTER TABLE menu_items ADD COLUMN image_path TEXT")
+
     # Seed default settings if missing
     default_settings = {
         "cafe_name": "BrewMeter Study Café",
@@ -125,29 +130,60 @@ def init_db():
     if count == 0:
         seed_menu = [
             # Drinks (₱120+ -> 3.0 Hours / 180 mins)
-            ("Iced Spanish Latte", "Drinks", 150.0, 180, 1),
-            ("Iced Matcha Latte", "Drinks", 160.0, 180, 1),
-            ("Iced Americano", "Drinks", 125.0, 180, 1),
-            ("Caramel Macchiato", "Drinks", 155.0, 180, 1),
-            ("Hot Cappuccino", "Drinks", 135.0, 180, 1),
-            ("Strawberry Milk", "Drinks", 145.0, 180, 1),
+            ("Iced Spanish Latte", "Drinks", 150.0, 180, default_image_for_item("Iced Spanish Latte", "Drinks"), 1),
+            ("Iced Matcha Latte", "Drinks", 160.0, 180, default_image_for_item("Iced Matcha Latte", "Drinks"), 1),
+            ("Iced Americano", "Drinks", 125.0, 180, default_image_for_item("Iced Americano", "Drinks"), 1),
+            ("Caramel Macchiato", "Drinks", 155.0, 180, default_image_for_item("Caramel Macchiato", "Drinks"), 1),
+            ("Hot Cappuccino", "Drinks", 135.0, 180, default_image_for_item("Hot Cappuccino", "Drinks"), 1),
+            ("Strawberry Milk", "Drinks", 145.0, 180, default_image_for_item("Strawberry Milk", "Drinks"), 1),
             # Snacks / Add-Ons (₱70-₱119 -> 1.5 Hours / 90 mins)
-            ("Butter Croissant", "Snacks", 95.0, 90, 1),
-            ("Chocolate Chip Cookie", "Snacks", 85.0, 90, 1),
-            ("Banana Walnut Loaf", "Snacks", 90.0, 90, 1),
-            ("Garlic Cream Cheese Bun", "Snacks", 110.0, 90, 1),
-            ("Brewed Coffee Refill", "Snacks", 75.0, 90, 1),
+            ("Butter Croissant", "Snacks", 95.0, 90, default_image_for_item("Butter Croissant", "Snacks"), 1),
+            ("Chocolate Chip Cookie", "Snacks", 85.0, 90, default_image_for_item("Chocolate Chip Cookie", "Snacks"), 1),
+            ("Banana Walnut Loaf", "Snacks", 90.0, 90, default_image_for_item("Banana Walnut Loaf", "Snacks"), 1),
+            ("Garlic Cream Cheese Bun", "Snacks", 110.0, 90, default_image_for_item("Garlic Cream Cheese Bun", "Snacks"), 1),
+            ("Brewed Coffee Refill", "Snacks", 75.0, 90, default_image_for_item("Brewed Coffee Refill", "Snacks"), 1),
             # Meals (₱120+ -> 3.0 Hours / 180 mins)
-            ("Tuna Pesto Pasta", "Meals", 185.0, 180, 1),
-            ("Grilled Cheese & Fries", "Meals", 165.0, 180, 1),
+            ("Tuna Pesto Pasta", "Meals", 185.0, 180, default_image_for_item("Tuna Pesto Pasta", "Meals"), 1),
+            ("Grilled Cheese & Fries", "Meals", 165.0, 180, default_image_for_item("Grilled Cheese & Fries", "Meals"), 1),
         ]
         cur.executemany(
-            "INSERT INTO menu_items (name, category, price_php, bonus_minutes, is_available) VALUES (?, ?, ?, ?, ?)",
+            "INSERT INTO menu_items (name, category, price_php, bonus_minutes, image_path, is_available) VALUES (?, ?, ?, ?, ?, ?)",
             seed_menu,
         )
+    else:
+        # Backfill default offline illustrations for rows without an image_path
+        rows = cur.execute("SELECT id, name, category, image_path FROM menu_items").fetchall()
+        for r in rows:
+            if not r["image_path"]:
+                cur.execute(
+                    "UPDATE menu_items SET image_path = ? WHERE id = ?",
+                    (default_image_for_item(r["name"], r["category"]), r["id"]),
+                )
 
     conn.commit()
     conn.close()
+
+
+def default_image_for_item(name, category=""):
+    """Returns a cohesive 100%-offline SVG illustration path based on menu item name/category."""
+    text = f"{name or ''} {category or ''}".lower()
+    if "matcha" in text or "green tea" in text:
+        return "/static/menu_art/matcha.svg"
+    if "strawberry" in text or "berry" in text or "pink" in text:
+        return "/static/menu_art/strawberry_milk.svg"
+    if "cappuccino" in text or "hot" in text or "brewed" in text or "espresso" in text or "refill" in text:
+        return "/static/menu_art/hot_coffee.svg"
+    if "croissant" in text or "bun" in text or "pastry" in text or "bread" in text:
+        return "/static/menu_art/croissant.svg"
+    if "cookie" in text or "loaf" in text or "cake" in text or "brownie" in text or "muffin" in text:
+        return "/static/menu_art/cookie.svg"
+    if "pasta" in text or "pesto" in text or "carbonara" in text or "noodle" in text or "rice" in text:
+        return "/static/menu_art/pasta.svg"
+    if "cheese" in text or "sandwich" in text or "toast" in text or "fries" in text or "meal" in text:
+        return "/static/menu_art/sandwich.svg"
+    if "snack" in text:
+        return "/static/menu_art/croissant.svg"
+    return "/static/menu_art/iced_coffee.svg"
 
 
 def get_settings(conn=None):
