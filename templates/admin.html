@@ -152,21 +152,13 @@
 
         <div class="kpi-card">
           <div class="kpi-header">
-            <span class="kpi-label">Hotspot Gatekeeper</span>
-            <span id="kpi-sim-pill" class="badge badge-green">LIVE</span>
+            <span class="kpi-label">Counter Revenue</span>
+            <span class="badge badge-accent">POS</span>
           </div>
-          <div class="mt-2">
-            <button
-              id="sim-toggle-btn"
-              class="btn btn-sm btn-green btn-block"
-              onclick="toggleSimulation()"
-            >
-              LIVE ENFORCEMENT
-            </button>
+          <div class="kpi-value" id="kpi-pos-rev" style="color: var(--accent)">
+            ₱0.00
           </div>
-          <div class="kpi-sub" id="kpi-sim-sub">
-            Firewall packet control active
-          </div>
+          <div class="kpi-sub">Paid counter orders</div>
         </div>
       </section>
 
@@ -281,7 +273,7 @@
             <div class="upload-dropzone mb-2">
               <img
                 id="m-img-preview"
-                src="/static/menu_art/iced_coffee.svg"
+                src="/static/images/menu-iced-latte.jpg"
                 class="thumb-img"
                 style="width: 54px; height: 40px"
                 alt="Preview"
@@ -462,7 +454,7 @@
           <div class="upload-dropzone">
             <img
               id="edit-m-preview"
-              src="/static/menu_art/iced_coffee.svg"
+              src="/static/images/menu-iced-latte.jpg"
               class="thumb-img"
               style="width: 58px; height: 44px"
               alt="Item"
@@ -628,7 +620,7 @@
         document.getElementById("m-mins").value = "";
         document.getElementById("m-image").value = "";
         document.getElementById("m-img-preview").src =
-          "/static/menu_art/iced_coffee.svg";
+          "/static/images/menu-iced-latte.jpg";
         showToast('Added "' + name + '" to menu');
         loadAdmin();
       }
@@ -645,7 +637,7 @@
           item.is_available ? 1 : 0,
         );
         document.getElementById("edit-m-preview").src =
-          item.image_path || "/static/menu_art/iced_coffee.svg";
+          item.image_path || "/static/images/menu-iced-latte.jpg";
         document.getElementById("edit-m-image").value = "";
         document.getElementById("edit-menu-modal").classList.add("open");
       }
@@ -753,27 +745,8 @@
         pendBadge.className =
           pend > 0 ? "badge badge-amber" : "badge badge-dark";
 
-        currentSimMode = data.kpis.simulation_mode;
-        const simBtn = document.getElementById("sim-toggle-btn");
-        const simPill = document.getElementById("kpi-sim-pill");
-        const simSub = document.getElementById("kpi-sim-sub");
-        if (currentSimMode) {
-          simBtn.className = "btn btn-sm btn-outline btn-block";
-          simBtn.style.borderColor = "var(--amber)";
-          simBtn.style.color = "var(--amber)";
-          simBtn.textContent = "SAFE SIMULATION (ON)";
-          simPill.className = "badge badge-amber";
-          simPill.textContent = "SIM";
-          simSub.textContent = "Dry-run mode (no firewall blocks)";
-        } else {
-          simBtn.className = "btn btn-sm btn-green btn-block";
-          simBtn.style.borderColor = "";
-          simBtn.style.color = "#FFF";
-          simBtn.textContent = "LIVE ENFORCEMENT (ON)";
-          simPill.className = "badge badge-green";
-          simPill.textContent = "LIVE";
-          simSub.textContent = "Firewall packet control active";
-        }
+        document.getElementById("kpi-pos-rev").textContent =
+          `₱${Number(data.kpis.counter_revenue_php || 0).toFixed(2)}`;
 
         document.getElementById("devices-body").innerHTML =
           data.devices.length === 0
@@ -830,7 +803,7 @@
         <tr style="${m.is_available ? "" : "opacity:0.58;"}">
           <td>
             <div class="flex-gap" style="flex-wrap:nowrap;">
-              <img src="${escapeHtml(m.image_path || "/static/menu_art/iced_coffee.svg")}" class="thumb-img" alt="">
+              <img src="${escapeHtml(m.image_path || "/static/images/menu-iced-latte.jpg")}" class="thumb-img" alt="">
               <div>
                 <strong>${escapeHtml(m.name)}</strong>
                 <div class="xs muted">${escapeHtml(m.category)}${m.is_available ? "" : " • Sold Out"}</div>
