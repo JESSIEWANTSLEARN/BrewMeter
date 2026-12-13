@@ -67,7 +67,22 @@ def init_db():
             category TEXT NOT NULL,
             price_php REAL NOT NULL,
             bonus_minutes INTEGER NOT NULL,
+            image_path TEXT,
             is_available INTEGER NOT NULL DEFAULT 1
+        );
+
+        CREATE TABLE IF NOT EXISTS counter_orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            voucher_id INTEGER,
+            order_type TEXT NOT NULL DEFAULT 'Dine In',
+            table_number TEXT NOT NULL DEFAULT 'Counter',
+            items_summary TEXT NOT NULL,
+            subtotal_php REAL NOT NULL,
+            discount_php REAL NOT NULL DEFAULT 0,
+            total_php REAL NOT NULL,
+            payment_method TEXT NOT NULL DEFAULT 'Cash',
+            created_at TEXT NOT NULL,
+            FOREIGN KEY (voucher_id) REFERENCES vouchers(id) ON DELETE SET NULL
         );
 
         CREATE TABLE IF NOT EXISTS extension_orders (

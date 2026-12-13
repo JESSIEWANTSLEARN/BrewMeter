@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FBF3E6"/>
+      <stop offset="100%" stop-color="#EFE0C9"/>
+    </linearGradient>
+    <linearGradient id="crust" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E6A14A"/>
+      <stop offset="55%" stop-color="#C97728"/>
+      <stop offset="100%" stop-color="#9A4E14"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="200" fill="url(#bg)"/>
+  <circle cx="265" cy="42" r="50" fill="#D89242" opacity="0.14"/>
+  <!-- Ceramic Plate -->
+  <ellipse cx="160" cy="148" rx="98" ry="26" fill="#3A2418" opacity="0.09"/>
+  <ellipse cx="160" cy="142" rx="96" ry="24" fill="#FFFDF9" stroke="#E2D4C4" stroke-width="2"/>
+  <ellipse cx="160" cy="142" rx="70" ry="15" fill="none" stroke="#EFE6DA" stroke-width="1.5"/>
+  <!-- Croissant Crescent -->
+  <path d="M88 134 C82 104 114 70 160 70 C206 70 238 104 232 134 C228 148 212 146 202 136 C192 126 178 122 160 122 C142 122 128 126 118 136 C108 146 92 148 88 134 Z" fill="url(#crust)"/>
+  <!-- Flaky Fold Lines -->
+  <path d="M132 76 C125 96 125 112 132 124" fill="none" stroke="#803F0E" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+  <path d="M188 76 C195 96 195 112 188 124" fill="none" stroke="#803F0E" stroke-width="2.5" stroke-linecap="round" opacity="0.5"/>
+  <path d="M160 70 C158 90 158 108 160 122" fill="none" stroke="#F6C97D" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+  <path d="M107 95 C106 112 109 124 115 133" fill="none" stroke="#803F0E" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
+  <path d="M213 95 C214 112 211 124 205 133" fill="none" stroke="#803F0E" stroke-width="2.2" stroke-linecap="round" opacity="0.45"/>
+</svg>

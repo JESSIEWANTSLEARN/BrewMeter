@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FAF2E4"/>
+      <stop offset="100%" stop-color="#EEDCC2"/>
+    </linearGradient>
+    <linearGradient id="toast" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#E4A857"/>
+      <stop offset="100%" stop-color="#BA7227"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="200" fill="url(#bg)"/>
+  <circle cx="62" cy="46" r="44" fill="#D99438" opacity="0.14"/>
+  <!-- Plate -->
+  <ellipse cx="160" cy="156" rx="100" ry="22" fill="#3A2418" opacity="0.09"/>
+  <ellipse cx="160" cy="150" rx="98" ry="20" fill="#FFFDF9" stroke="#E0D3C3" stroke-width="2"/>
+  <!-- Fries -->
+  <rect x="196" y="92" width="9" height="46" rx="3" transform="rotate(14 200 115)" fill="#EAB44A"/>
+  <rect x="208" y="96" width="9" height="44" rx="3" transform="rotate(24 212 118)" fill="#F3C766"/>
+  <rect x="218" y="106" width="9" height="38" rx="3" transform="rotate(34 222 125)" fill="#E0A63E"/>
+  <!-- Back Sandwich Half -->
+  <path d="M98 134 L152 68 L206 134 Z" fill="#C47D33" stroke="#9D5D1E" stroke-width="2" stroke-linejoin="round"/>
+  <!-- Melted Cheese Layer -->
+  <path d="M100 134 L198 134 L188 144 C172 146 164 139 152 145 C136 150 120 140 100 142 Z" fill="#F6C43B"/>
+  <!-- Front Sandwich Triangle -->
+  <path d="M84 142 L142 74 L198 142 Z" fill="url(#toast)" stroke="#8E4E15" stroke-width="2.5" stroke-linejoin="round"/>
+  <!-- Grill Marks -->
+  <line x1="126" y1="98" x2="152" y2="112" stroke="#7E4210" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+  <line x1="112" y1="114" x2="146" y2="132" stroke="#7E4210" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>
+</svg>

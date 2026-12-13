@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FDF1F2"/>
+      <stop offset="100%" stop-color="#F7DCE0"/>
+    </linearGradient>
+    <linearGradient id="berry" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFF9F7"/>
+      <stop offset="52%" stop-color="#F8CFD5"/>
+      <stop offset="100%" stop-color="#D94B64"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="200" fill="url(#bg)"/>
+  <circle cx="64" cy="48" r="44" fill="#D94B64" opacity="0.1"/>
+  <circle cx="258" cy="158" r="52" fill="#E67A8E" opacity="0.14"/>
+  <ellipse cx="160" cy="174" rx="52" ry="9" fill="#6E1D2B" opacity="0.11"/>
+  <path d="M180 22 L166 154" stroke="#D94B64" stroke-width="6" stroke-linecap="round"/>
+  <path d="M118 54 L202 54 L191 164 C190 170 185 174 179 174 L141 174 C135 174 130 170 129 164 Z" fill="url(#berry)" stroke="#FFFFFF" stroke-width="3"/>
+  <ellipse cx="160" cy="56" rx="41" ry="8" fill="#FFFDFB" stroke="#F4D5DA" stroke-width="1.5"/>
+  <!-- Berry Bits -->
+  <circle cx="144" cy="152" r="5" fill="#B82D46" opacity="0.8"/>
+  <circle cx="162" cy="158" r="6" fill="#B82D46" opacity="0.85"/>
+  <circle cx="176" cy="148" r="4.5" fill="#B82D46" opacity="0.75"/>
+  <rect x="136" y="72" width="20" height="19" rx="5" transform="rotate(-12 146 81)" fill="#FFFFFF" opacity="0.55"/>
+  <rect x="163" y="78" width="20" height="19" rx="5" transform="rotate(14 173 87)" fill="#FFFFFF" opacity="0.45"/>
+</svg>

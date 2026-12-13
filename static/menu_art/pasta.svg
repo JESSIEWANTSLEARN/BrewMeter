@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F2F4EC"/>
+      <stop offset="100%" stop-color="#E3E8D8"/>
+    </linearGradient>
+  </defs>
+  <rect width="320" height="200" fill="url(#bg)"/>
+  <circle cx="265" cy="40" r="46" fill="#4E7C47" opacity="0.12"/>
+  <ellipse cx="160" cy="160" rx="86" ry="18" fill="#2A3A26" opacity="0.11"/>
+  <!-- Bowl -->
+  <path d="M74 106 L246 106 C240 144 208 164 160 164 C112 164 80 144 74 106 Z" fill="#FFFDF9" stroke="#D8D2C5" stroke-width="2.5"/>
+  <ellipse cx="160" cy="106" rx="86" ry="18" fill="#F2ECE1" stroke="#D8D2C5" stroke-width="2"/>
+  <!-- Pesto Pasta Mound -->
+  <path d="M98 106 C104 72 216 72 222 106 C204 118 116 118 98 106 Z" fill="#6F9A50"/>
+  <!-- Twirls -->
+  <path d="M114 96 C134 80 156 104 176 86 C190 76 206 94 210 100" fill="none" stroke="#DCE5B2" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M122 106 C144 92 166 112 194 98" fill="none" stroke="#456E32" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Cherry Tomatoes & Basil -->
+  <circle cx="136" cy="88" r="7" fill="#D94E3B"/>
+  <circle cx="186" cy="92" r="6.5" fill="#D94E3B"/>
+  <ellipse cx="162" cy="78" rx="10" ry="5" transform="rotate(-18 162 78)" fill="#2F6A34"/>
+  <ellipse cx="171" cy="76" rx="9" ry="4.5" transform="rotate(22 171 76)" fill="#3E8243"/>
+</svg>
