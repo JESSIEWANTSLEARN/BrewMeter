@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 620" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0.8">
+      <stop offset="0%" stop-color="#22120E"/>
+      <stop offset="48%" stop-color="#5C1E14"/>
+      <stop offset="82%" stop-color="#6B2014"/>
+      <stop offset="100%" stop-color="#30100C"/>
+    </linearGradient>
+    <linearGradient id="table" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#DFCCB5"/>
+      <stop offset="42%" stop-color="#C8AF94"/>
+      <stop offset="78%" stop-color="#A68B6F"/>
+      <stop offset="100%" stop-color="#6D533F"/>
+    </linearGradient>
+    <linearGradient id="sunbeam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFF5E4" stop-opacity="0.45"/>
+      <stop offset="55%" stop-color="#F7DEC0" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#F7DEC0" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="mugBody" x1="0" y1="0" x2="1" y2="0.35">
+      <stop offset="0%" stop-color="#D7C8B6"/>
+      <stop offset="28%" stop-color="#C2AE98"/>
+      <stop offset="68%" stop-color="#8A725E"/>
+      <stop offset="100%" stop-color="#4A382B"/>
+    </linearGradient>
+    <radialGradient id="crema" cx="46%" cy="44%" r="54%">
+      <stop offset="0%" stop-color="#C98A54"/>
+      <stop offset="52%" stop-color="#8E4E24"/>
+      <stop offset="84%" stop-color="#5A2B12"/>
+      <stop offset="100%" stop-color="#3B190A"/>
+    </radialGradient>
+    <radialGradient id="foamGlow" cx="50%" cy="45%" r="50%">
+      <stop offset="0%" stop-color="#FFFDF8"/>
+      <stop offset="75%" stop-color="#F1DFCA"/>
+      <stop offset="100%" stop-color="#D8B692"/>
+    </radialGradient>
+    <filter id="softBlur"><feGaussianBlur stdDeviation="16"/></filter>
+    <filter id="shadowBlur"><feGaussianBlur stdDeviation="12"/></filter>
+  </defs>
+
+  <!-- Deep Oxblood & Espresso Wall -->
+  <rect width="960" height="620" fill="url(#wall)"/>
+
+  <!-- Warm Sunlit Travertine Stone Table (Diagonal Perspective) -->
+  <polygon points="0,30 350,25 960,460 960,620 0,620" fill="url(#table)"/>
+  <!-- Subtle Stone Veining -->
+  <path d="M40 240 Q210 210 380 350 T780 560" fill="none" stroke="#EDE0CE" stroke-width="18" opacity="0.24" filter="url(#softBlur)"/>
+  <path d="M0 440 Q260 400 540 530" fill="none" stroke="#80654D" stroke-width="10" opacity="0.22" filter="url(#softBlur)"/>
+
+  <!-- Dappled Window Sunlight -->
+  <polygon points="0,0 440,0 820,620 120,620" fill="url(#sunbeam)"/>
+  <ellipse cx="145" cy="185" rx="150" ry="70" transform="rotate(-18 145 185)" fill="#24130D" opacity="0.28" filter="url(#softBlur)"/>
+  <ellipse cx="70" cy="480" rx="120" ry="52" transform="rotate(-12 70 480)" fill="#24130D" opacity="0.22" filter="url(#softBlur)"/>
+
+  <!-- Dark Ceramic Saucer & Vase on Right -->
+  <ellipse cx="875" cy="520" rx="145" ry="62" fill="#2A170F" opacity="0.72"/>
+  <ellipse cx="875" cy="508" rx="135" ry="54" fill="#462B1D" stroke="#6E4935" stroke-width="2"/>
+  <path d="M845 270 C835 360 830 440 850 515 L960 515 L960 270 Z" fill="#1D120D"/>
+  <ellipse cx="905" cy="272" rx="56" ry="18" fill="#120B08" stroke="#4A3427" stroke-width="2"/>
+
+  <!-- Botanical White Blossoms Upper Right -->
+  <g stroke="#B89B82" stroke-width="2" fill="none" opacity="0.88">
+    <path d="M902 270 C875 190 835 125 785 45"/>
+    <path d="M915 268 C905 185 918 115 942 25"/>
+    <path d="M895 270 C855 215 805 170 765 110"/>
+  </g>
+  <g fill="#F8EEE2" opacity="0.92">
+    <circle cx="805" cy="72" r="5"/><circle cx="792" cy="58" r="4"/><circle cx="818" cy="54" r="4.5"/>
+    <circle cx="838" cy="108" r="5"/><circle cx="852" cy="95" r="4"/><circle cx="826" cy="94" r="3.5"/>
+    <circle cx="778" cy="126" r="4.5"/><circle cx="792" cy="138" r="3.5"/><circle cx="868" cy="148" r="4.5"/>
+    <circle cx="912" cy="84" r="5"/><circle cx="928" cy="68" r="4.5"/><circle cx="904" cy="122" r="4"/>
+    <circle cx="935" cy="145" r="5"/><circle cx="888" cy="186" r="4"/><circle cx="850" cy="196" r="3.5"/>
+  </g>
+
+  <!-- Deep Shadow Under Ceramic Mug -->
+  <ellipse cx="520" cy="495" rx="210" ry="64" fill="#1E0E08" opacity="0.52" filter="url(#shadowBlur)"/>
+
+  <!-- Mug Handle -->
+  <path d="M585 265 C678 258 688 378 575 398" fill="none" stroke="#5E493A" stroke-width="34" stroke-linecap="round"/>
+  <path d="M585 265 C678 258 688 378 575 398" fill="none" stroke="#B7A18C" stroke-width="20" stroke-linecap="round"/>
+  <path d="M598 273 C662 272 666 355 588 380" fill="none" stroke="#E2D3C2" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+
+  <!-- Ceramic Mug Body -->
+  <path d="M262 222 C264 388 320 486 445 486 C570 486 624 388 626 222 Z" fill="url(#mugBody)"/>
+  <!-- Speckled Ceramic Texture Dots -->
+  <g fill="#3E2B1E" opacity="0.34">
+    <circle cx="318" cy="312" r="2.2"/><circle cx="348" cy="368" r="1.8"/><circle cx="388" cy="410" r="2"/>
+    <circle cx="468" cy="438" r="2.2"/><circle cx="526" cy="396" r="1.7"/><circle cx="566" cy="336" r="2.1"/>
+    <circle cx="304" cy="272" r="1.5"/><circle cx="424" cy="340" r="1.6"/><circle cx="504" cy="342" r="2"/>
+    <circle cx="364" cy="436" r="1.6"/><circle cx="496" cy="452" r="1.8"/><circle cx="548" cy="296" r="1.5"/>
+  </g>
+  <!-- Ceramic Soft Specular Highlight -->
+  <path d="M294 265 C298 355 322 425 362 454" fill="none" stroke="#FFF9F0" stroke-width="14" stroke-linecap="round" opacity="0.22" filter="url(#softBlur)"/>
+
+  <!-- Engraved BREWMETER Wordmark on Ceramic Mug -->
+  <text x="442" y="388" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="31" letter-spacing="4.5" fill="#3B261B" opacity="0.72" font-weight="600">BREWMETER</text>
+
+  <!-- Mug Rim -->
+  <ellipse cx="444" cy="222" rx="182" ry="74" fill="#D5C4B2" stroke="#EDE2D4" stroke-width="3"/>
+  <!-- Coffee Surface (Crema) -->
+  <ellipse cx="444" cy="224" rx="166" ry="64" fill="url(#crema)"/>
+
+  <!-- Intricate Rosetta / Tulip Latte Art -->
+  <g fill="url(#foamGlow)" opacity="0.96">
+    <!-- Base Tulip Wing -->
+    <path d="M444 268 C392 260 364 235 378 220 C392 206 424 228 444 242 C464 228 496 206 510 220 C524 235 496 260 444 268 Z"/>
+    <!-- Mid Rosetta Leaves -->
+    <path d="M444 246 C398 238 380 214 396 203 C410 194 432 214 444 226 C456 214 478 194 492 203 C508 214 490 238 444 246 Z"/>
+    <path d="M444 225 C408 218 398 198 412 190 C424 184 437 199 444 209 C451 199 464 184 476 190 C490 198 480 218 444 225 Z"/>
+    <!-- Top Heart -->
+    <path d="M444 205 C426 192 418 180 430 175 C438 172 442 179 444 183 C446 179 450 172 458 175 C470 180 462 192 444 205 Z"/>
+  </g>
+  <!-- Espresso Pull Line through Center -->
+  <path d="M444 176 L444 266" stroke="#783D1C" stroke-width="3.2" stroke-linecap="round" opacity="0.58"/>
+  <!-- Rim Gloss -->
+  <path d="M294 205 C334 175 412 162 496 168" fill="none" stroke="#FFFDF9" stroke-width="3.5" stroke-linecap="round" opacity="0.45"/>
+
+  <!-- Handwritten Editorial Wall Script ("A Focused Daily Ritual") -->
+  <g transform="translate(658 148) rotate(-14)" fill="#F7E7DA" opacity="0.82" font-family="Georgia, serif" font-style="italic">
+    <text x="0" y="0" font-size="23">A</text>
+    <text x="0" y="28" font-size="25">Focused</text>
+    <text x="0" y="56" font-size="25">Daily Ritual</text>
+    <line x1="2" y1="74" x2="72" y2="74" stroke="#F7E7DA" stroke-width="1.5" opacity="0.7"/>
+  </g>
+
+  <!-- Right-Edge Vertical Editorial Stamp -->
+  <g fill="#F8EDE4" opacity="0.86" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="600" letter-spacing="2.2">
+    <text x="768" y="476">COFFEE</text>
+    <text x="768" y="501">PEOPLE</text>
+    <text x="768" y="526">PLACES</text>
+    <text x="768" y="551">A BRIGHTER</text>
+    <text x="768" y="576">DAILY RITUAL</text>
+  </g>
+</svg>
