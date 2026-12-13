@@ -1,66 +1,233 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{ settings.cafe_name }} — Wi-Fi Portal</title>
-  <link rel="stylesheet" href="/static/css/style.css">
-</head>
-<body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-badge">BM</span>
-      <span>{{ settings.cafe_name }}</span>
-    </div>
-    <div class="topbar-meta">
-      <span class="badge badge-amber">Captive Portal</span>
-    </div>
-  </header>
-
-  <main class="container-sm">
-    <div class="card">
-      <h1 style="font-size:1.45rem; margin-bottom:6px;">Unlock Study Wi-Fi</h1>
-      <p class="muted" style="margin-bottom:18px;">
-        Scan your counter receipt QR or enter the 6-character code below. Each pass unlocks up to <strong>2 devices</strong> (1 phone + 1 laptop).
-      </p>
-
-      {% if error %}
-      <div class="banner banner-red">{{ error }}</div>
-      {% endif %}
-
-      <form action="/claim" method="POST">
-        <label for="code">Receipt Pass Code</label>
-        <input
-          type="text"
-          id="code"
-          name="code"
-          value="{{ prefill }}"
-          placeholder="BM-4829"
-          autocomplete="off"
-          required
-          style="font-size:1.25rem; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; text-align:center;"
-        >
-        <button type="submit" class="btn btn-primary btn-block mt-3" style="padding:13px;">
-          Connect to Wi-Fi
-        </button>
-      </form>
-
-      <div style="margin-top:20px; padding-top:16px; border-top:1px solid var(--border);">
-        <div class="flex-between small muted">
-          <span>Your Device IP: <strong class="mono">{{ client_ip }}</strong></span>
-          <span>Max 2 Devices / Code</span>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{{ settings.cafe_name }} — Study Lounge Wi-Fi</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-badge"
+          ><svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.1"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+            <line x1="6" y1="2" x2="6" y2="4" />
+            <line x1="10" y1="2" x2="10" y2="4" />
+            <line x1="14" y1="2" x2="14" y2="4" /></svg
+        ></span>
+        <div>
+          <span>{{ settings.cafe_name }}</span>
+          <span class="brand-sub">Study Lounge &amp; Roastery</span>
         </div>
       </div>
-    </div>
+      <div class="topbar-meta">
+        <span class="topbar-pill">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+          >
+            <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+            <path d="M1.42 9a16 16 0 0 1 21.16 0" />
+            <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+            <line x1="12" y1="20" x2="12.01" y2="20" />
+          </svg>
+          Guest Portal
+        </span>
+      </div>
+    </header>
 
-    <div class="card" style="background:var(--surface-alt); border-style:dashed;">
-      <div class="card-title" style="font-size:0.95rem; margin-bottom:6px;">How BrewMeter Works</div>
-      <ul class="small muted" style="padding-left:18px; display:grid; gap:6px;">
-        <li><strong>Drink / Meal (₱120+):</strong> 3.0 Hours of high-speed study Wi-Fi</li>
-        <li><strong>Snack / Add-On (₱70–₱119):</strong> 1.5 Hours of study Wi-Fi</li>
-        <li><strong>Need more time?</strong> Order a drink or snack right from your table even after 00:00 — no need to leave your laptop!</li>
-      </ul>
-    </div>
-  </main>
-</body>
+    <main class="container-sm">
+      <!-- Warm Coffeehouse Welcome Banner -->
+      <div class="portal-hero-banner">
+        <div class="eyebrow" style="color: #e7a977">
+          <svg
+            width="13"
+            height="13"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.4"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          Complimentary Study Pass
+        </div>
+        <h1
+          class="serif-heading"
+          style="
+            color: #fffdf9;
+            font-size: 1.65rem;
+            line-height: 1.22;
+            margin-bottom: 8px;
+          "
+        >
+          Settle in, sip slow, stay connected.
+        </h1>
+        <p style="color: #d8cec6; font-size: 0.88rem; line-height: 1.5">
+          Every counter order includes a single-use Wi-Fi pass good for up to
+          <strong style="color: #fff">2 devices</strong> (1 phone + 1 laptop).
+        </p>
+      </div>
+
+      <!-- Receipt Pass Claim Card -->
+      <div class="card">
+        <div class="card-title">
+          <span class="card-title-left">
+            <span class="icon-chip">
+              <svg
+                width="15"
+                height="15"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+              >
+                <rect x="3" y="4" width="18" height="16" rx="2" />
+                <line x1="7" y1="9" x2="17" y2="9" />
+                <line x1="7" y1="13" x2="13" y2="13" />
+              </svg>
+            </span>
+            <span>Enter Receipt Pass Code</span>
+          </span>
+          <span class="badge badge-accent">2 Devices / Code</span>
+        </div>
+
+        <p class="muted small mb-3">
+          Scan the QR code on the cashier counter screen or type your
+          6-character receipt code below.
+        </p>
+
+        {% if error %}
+        <div class="banner banner-red">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            style="flex-shrink: 0; margin-top: 1px"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <line x1="12" y1="8" x2="12" y2="12" />
+            <line x1="12" y1="16" x2="12.01" y2="16" />
+          </svg>
+          <span>{{ error }}</span>
+        </div>
+        {% endif %}
+
+        <form action="/claim" method="POST">
+          <label for="code">6-Character Receipt Code</label>
+          <input
+            type="text"
+            id="code"
+            name="code"
+            value="{{ prefill }}"
+            placeholder="BM-4829"
+            autocomplete="off"
+            required
+            style="
+              font-family: var(--font-mono);
+              font-size: 1.38rem;
+              font-weight: 800;
+              letter-spacing: 0.12em;
+              text-transform: uppercase;
+              text-align: center;
+              padding: 14px;
+            "
+          />
+          <button
+            type="submit"
+            class="btn btn-primary btn-block mt-3"
+            style="padding: 13px; font-size: 0.98rem"
+          >
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.3"
+            >
+              <path d="M5 12.55a11 11 0 0 1 14.08 0" />
+              <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
+              <line x1="12" y1="20" x2="12.01" y2="20" />
+            </svg>
+            Unlock Study Wi-Fi
+          </button>
+        </form>
+
+        <div
+          style="
+            margin-top: 18px;
+            padding-top: 14px;
+            border-top: 1px solid var(--border);
+          "
+        >
+          <div class="flex-between small muted">
+            <span
+              >Device IP:
+              <strong class="mono" style="color: var(--espresso)"
+                >{{ client_ip }}</strong
+              ></span
+            >
+            <span>Local Walled-Garden Active</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Café Wi-Fi Pairing Guide -->
+      <div class="card card-soft">
+        <div class="card-title" style="font-size: 1rem; margin-bottom: 10px">
+          <span>How Café Wi-Fi Pairing Works</span>
+        </div>
+        <div class="tier-list">
+          <div class="tier-row">
+            <div>
+              <div style="font-weight: 700; font-size: 0.88rem">
+                Handcrafted Drinks &amp; Meals
+              </div>
+              <div class="small muted">Orders ₱120 and above</div>
+            </div>
+            <span class="badge badge-green">3.0 Hours</span>
+          </div>
+          <div class="tier-row">
+            <div>
+              <div style="font-weight: 700; font-size: 0.88rem">
+                Pastries &amp; Snacks
+              </div>
+              <div class="small muted">Orders ₱70 – ₱119</div>
+            </div>
+            <span class="badge badge-accent">1.5 Hours</span>
+          </div>
+          <div class="tier-row">
+            <div>
+              <div style="font-weight: 700; font-size: 0.88rem">
+                In-Seat Table Reorders
+              </div>
+              <div class="small muted">Menu stays open even at 00:00</div>
+            </div>
+            <span class="badge badge-dark">No Queuing</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </body>
 </html>
