@@ -8,15 +8,15 @@
   </head>
   <body>
     <header class="topbar">
-      <div class="brand">
+      <a href="/session" class="brand">
         <span class="brand-badge"
           ><svg
-            width="20"
-            height="20"
+            width="18"
+            height="18"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
-            stroke-width="2.1"
+            stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
             aria-hidden="true"
@@ -28,25 +28,19 @@
             <line x1="14" y1="2" x2="14" y2="4" /></svg
         ></span>
         <div>
-          <span>{{ settings.cafe_name }}</span>
-          <span class="brand-sub">Live Wi-Fi &amp; Table Menu</span>
+          <span>BREWMETER</span>
+          <span class="brand-sub">Live Study Session &amp; Menu</span>
         </div>
-      </div>
+      </a>
+      <nav class="topbar-nav" aria-label="Session Navigation">
+        <a href="#timer-box" class="active">Live Timer</a>
+        <a href="#menu-section">Table Menu</a>
+        <a href="/portal">Portal Home</a>
+      </nav>
       <div class="topbar-meta">
         <span class="topbar-pill mono" id="hdr-code">{{ voucher_code }}</span>
-        <button class="btn-topbar" onclick="openTopupModal()">
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-          >
-            <line x1="12" y1="5" x2="12" y2="19" />
-            <line x1="5" y1="12" x2="19" y2="12" />
-          </svg>
-          Top-Up Code
+        <button class="btn-topbar cta" onclick="openTopupModal()">
+          + Top-Up Code
         </button>
       </div>
     </header>
@@ -99,41 +93,40 @@
         </div>
       </div>
 
-      <!-- Espresso Timer Hero with Circular Progress Ring -->
+      <!-- Deep Oxblood Burgundy Live Timer Pass Hero -->
       <section id="timer-box" class="timer-box">
-        <div class="timer-ring-wrap">
-          <svg class="timer-ring-svg" viewBox="0 0 160 160">
-            <circle class="timer-ring-bg" cx="80" cy="80" r="68"></circle>
-            <circle
-              id="timer-ring-fill"
-              class="timer-ring-fill"
-              cx="80"
-              cy="80"
-              r="68"
-              stroke-dasharray="427.26"
-              stroke-dashoffset="0"
-            ></circle>
-          </svg>
-          <div class="timer-ring-center">
+        <div style="text-align: center; margin: 0 auto">
+          <div
+            class="serif-heading"
+            style="
+              color: #f6e7df;
+              font-size: 1.05rem;
+              font-weight: 500;
+              margin-bottom: 12px;
+              letter-spacing: 0.03em;
+            "
+          >
+            Live Timer Pass
+          </div>
+          <div class="timer-flip-row" aria-live="polite">
+            <span id="timer-hh" class="timer-digit-tile">--</span>
+            <span class="timer-digit-sep">:</span>
+            <span id="timer-mm" class="timer-digit-tile">--</span>
+            <span class="timer-digit-sep">:</span>
+            <span id="timer-ss" class="timer-digit-tile">--</span>
+          </div>
+          <div class="timer-progress-bar">
             <div
-              class="xs"
-              style="
-                color: #cbb9ac;
-                text-transform: uppercase;
-                letter-spacing: 0.1em;
-                font-weight: 700;
-              "
-            >
-              Time Left
-            </div>
-            <div id="timer-digits" class="timer-digits">--:--:--</div>
-            <div
-              class="xs"
-              style="color: #a9988c; margin-top: 2px"
-              id="timer-pct-label"
-            >
-              Syncing...
-            </div>
+              id="timer-progress-bar-fill"
+              class="timer-progress-bar-fill"
+            ></div>
+          </div>
+          <div
+            class="xs mt-2"
+            style="color: rgba(255, 248, 243, 0.72)"
+            id="timer-pct-label"
+          >
+            Syncing...
           </div>
         </div>
 
@@ -142,14 +135,7 @@
             <span id="status-badge" class="badge badge-green">
               <span class="pulse-dot"></span> ONLINE
             </span>
-            <span
-              class="badge"
-              style="
-                background: rgba(255, 255, 255, 0.1);
-                border-color: rgba(255, 255, 255, 0.18);
-                color: #f3e6d8;
-              "
-              id="tier-label"
+            <span class="timer-tier-pill" id="tier-label"
               >Loading pass details...</span
             >
           </div>
@@ -158,18 +144,18 @@
             class="serif-heading"
             style="
               color: #fffdf9;
-              font-size: 1.55rem;
-              line-height: 1.22;
-              margin-bottom: 6px;
+              font-size: 1.7rem;
+              line-height: 1.18;
+              margin-bottom: 7px;
             "
           >
             Your Study Session is Live
           </h1>
-          <p class="small" style="color: #d8cec6">
+          <p class="small" style="color: rgba(255, 248, 243, 0.8)">
             Shared across
             <strong id="device-slot-text" style="color: #fff">0 / 2</strong>
-            bound devices. Bonus hours from in-seat reorders unlock on all
-            paired devices automatically.
+            bound devices. Bonus hours from in-seat reorders stack automatically
+            across all paired devices.
           </p>
 
           <div id="device-chips" class="flex-gap mt-3"></div>
@@ -602,15 +588,23 @@
       }
 
       function updateTimerUI() {
-        const digits = document.getElementById("timer-digits");
+        const hhEl = document.getElementById("timer-hh");
+        const mmEl = document.getElementById("timer-mm");
+        const ssEl = document.getElementById("timer-ss");
         const box = document.getElementById("timer-box");
         const badge = document.getElementById("status-badge");
         const warn15 = document.getElementById("warn-15m");
         const pausedBanner = document.getElementById("paused-banner");
-        const ringFill = document.getElementById("timer-ring-fill");
+        const barFill = document.getElementById("timer-progress-bar-fill");
         const pctLabel = document.getElementById("timer-pct-label");
 
-        digits.textContent = formatTime(state.remainingSeconds);
+        const sec = Math.max(0, Math.floor(state.remainingSeconds));
+        hhEl.textContent = String(Math.floor(sec / 3600)).padStart(2, "0");
+        mmEl.textContent = String(Math.floor((sec % 3600) / 60)).padStart(
+          2,
+          "0",
+        );
+        ssEl.textContent = String(sec % 60).padStart(2, "0");
 
         if (state.remainingSeconds > state.maxSeenSeconds) {
           state.maxSeenSeconds = state.remainingSeconds;
@@ -631,7 +625,7 @@
             state.status === "revoked" ? "REVOKED" : "PAUSED (00:00)";
           pausedBanner.classList.remove("hidden");
           warn15.classList.add("hidden");
-          ringFill.style.strokeDashoffset = RING_CIRCUMFERENCE;
+          barFill.style.width = "0%";
           pctLabel.textContent = "0% remaining";
         } else {
           box.classList.remove("paused");
@@ -643,8 +637,8 @@
             : '<span class="pulse-dot"></span> ONLINE';
           pausedBanner.classList.add("hidden");
           warn15.classList.toggle("hidden", !isWarn);
-          ringFill.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
-          pctLabel.textContent = `${Math.round(ratio * 100)}% remaining`;
+          barFill.style.width = `${Math.max(3, Math.round(ratio * 100))}%`;
+          pctLabel.textContent = `${Math.round(ratio * 100)}% of study pass remaining`;
         }
       }
 
