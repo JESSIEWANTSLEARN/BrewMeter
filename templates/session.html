@@ -35,7 +35,6 @@
       <nav class="topbar-nav" aria-label="Session Navigation">
         <a href="#timer-box" class="active">Live Timer</a>
         <a href="#menu-section">Table Menu</a>
-        <a href="/portal">Portal Home</a>
       </nav>
       <div class="topbar-meta">
         <span class="topbar-pill mono" id="hdr-code">{{ voucher_code }}</span>
@@ -165,29 +164,7 @@
       <!-- Active / Recent Extension Orders -->
       <section id="orders-card" class="card hidden">
         <div class="card-title">
-          <span class="card-title-left">
-            <span class="icon-chip amber">
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-              >
-                <path
-                  d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"
-                />
-                <polyline points="14 2 14 8 20 8" />
-                <line x1="16" y1="13" x2="8" y2="13" />
-                <line x1="16" y1="17" x2="8" y2="17" />
-              </svg>
-            </span>
-            <span>Your Table Extension Orders</span>
-          </span>
-          <span class="badge badge-dark"
-            ><span class="pulse-dot"></span> Live Sync</span
-          >
+          <span>Your Table Orders</span>
         </div>
         <div id="orders-list"></div>
       </section>
@@ -195,33 +172,11 @@
       <!-- In-Seat Reorder Menu -->
       <section class="card" id="menu-section">
         <div class="card-title">
-          <span class="card-title-left">
-            <span class="icon-chip">
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.1"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
-                <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-                <line x1="6" y1="2" x2="6" y2="4" />
-                <line x1="10" y1="2" x2="10" y2="4" />
-                <line x1="14" y1="2" x2="14" y2="4" />
-              </svg>
-            </span>
-            <span>Order From Your Seat &amp; Extend Wi-Fi</span>
-          </span>
-          <span class="badge badge-green">Zero Counter Queue</span>
+          <span>Order From Your Seat &amp; Extend Wi-Fi</span>
         </div>
         <p class="muted small mb-3">
-          Tap any handcrafted drink, pastry, or study meal below. Once the
-          barista approves your table order, bonus Wi-Fi time adds instantly.
+          Select drinks, pastries, or study meals below. Bonus Wi-Fi time adds
+          automatically once approved by the barista.
         </p>
 
         <div class="menu-toolbar">
@@ -701,7 +656,7 @@
           for (const item of itemsInCat) {
             const qty = state.cart[item.id] || 0;
             const imgSrc =
-              item.image_path || "/static/menu_art/iced_coffee.svg";
+              item.image_path || "/static/images/menu-iced-latte.jpg";
             html += `
             <div class="menu-item ${qty > 0 ? "selected" : ""}">
               <div class="menu-item-media">
